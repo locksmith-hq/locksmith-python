@@ -11,7 +11,8 @@ project's ruff:
 
 1. `typing.Self` is imported from `typing_extensions`, and `enum.StrEnum` becomes `(str, Enum)` (the
    generated classes already define `__str__`), so the code runs on Python 3.10; the generator's own output
-   needs 3.11.
+   needs 3.11. For the same reason `datetime.datetime.fromisoformat` becomes `dateutil.parser.isoparse`:
+   before 3.11, `fromisoformat` rejects the trailing `Z` the API sends.
 2. Fields that carry a credential (an enrollment secret, a token, a password, a secret value, a code) get
    `repr=False`, so no model prints one.
 3. `types.Response` hides its raw `content`, `client.AuthenticatedClient` hides its token, headers and
@@ -74,6 +75,13 @@ def fix_self_import(text: str) -> str:
 
 
 FIELD_RE = re.compile(r"^(    )([a-z_][a-z0-9_]*): ([^=\n]+?)( = UNSET)?$", re.M)
+
+
+def fix_isoformat(text: str) -> str:
+    if "datetime.datetime.fromisoformat(" not in text:
+        return text
+    text = text.replace("datetime.datetime.fromisoformat(", "isoparse(")
+    return "from dateutil.parser import isoparse\n" + text
 
 
 def fix_str_enum(text: str) -> str:
@@ -146,6 +154,7 @@ def generate(spec: str, out: Path) -> None:
             text = f.read_text()
             text = fix_self_import(text)
             text = fix_str_enum(text)
+            text = fix_isoformat(text)
             text = hide_sensitive_fields(text)
             if f.relative_to(dest).as_posix() == "types.py":
                 text = fix_types(text)

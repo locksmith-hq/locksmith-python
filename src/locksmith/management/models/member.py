@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+from dateutil.parser import isoparse
 from typing_extensions import Self
 
 from ..models.org_role import OrgRole
@@ -109,7 +110,7 @@ class Member:
             try:
                 if not isinstance(data, str):
                     raise TypeError()
-                agents_blocked_until_type_0 = datetime.datetime.fromisoformat(data)
+                agents_blocked_until_type_0 = isoparse(data)
 
                 return agents_blocked_until_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
@@ -125,7 +126,7 @@ class Member:
 
         avatar = _parse_avatar(d.pop("avatar"))
 
-        created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
+        created_at = isoparse(d.pop("created_at"))
 
         def _parse_display_name(data: object) -> None | str:
             if data is None:

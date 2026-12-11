@@ -7,6 +7,7 @@ from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+from dateutil.parser import isoparse
 from typing_extensions import Self
 
 T = TypeVar("T", bound="Announcement")
@@ -84,7 +85,7 @@ class Announcement:
 
         link_url = _parse_link_url(d.pop("link_url"))
 
-        publish_at = datetime.datetime.fromisoformat(d.pop("publish_at"))
+        publish_at = isoparse(d.pop("publish_at"))
 
         title = d.pop("title")
 

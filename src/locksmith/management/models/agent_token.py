@@ -7,6 +7,7 @@ from typing import Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+from dateutil.parser import isoparse
 from typing_extensions import Self
 
 T = TypeVar("T", bound="AgentToken")
@@ -58,7 +59,7 @@ class AgentToken:
         d = dict(src_dict)
         access_token = d.pop("access_token")
 
-        expires_at = datetime.datetime.fromisoformat(d.pop("expires_at"))
+        expires_at = isoparse(d.pop("expires_at"))
 
         expires_in = d.pop("expires_in")
 

@@ -7,6 +7,7 @@ from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+from dateutil.parser import isoparse
 from typing_extensions import Self
 
 from ..types import UNSET, Unset
@@ -105,7 +106,7 @@ class AuditVerifyRun:
 
         events = d.pop("events")
 
-        finished_at = datetime.datetime.fromisoformat(d.pop("finished_at"))
+        finished_at = isoparse(d.pop("finished_at"))
 
         id = d.pop("id")
 
@@ -113,7 +114,7 @@ class AuditVerifyRun:
 
         ok = d.pop("ok")
 
-        started_at = datetime.datetime.fromisoformat(d.pop("started_at"))
+        started_at = isoparse(d.pop("started_at"))
 
         def _parse_break_kind(data: object) -> None | str | Unset:
             if data is None:

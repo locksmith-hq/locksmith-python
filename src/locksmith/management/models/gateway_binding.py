@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+from dateutil.parser import isoparse
 from typing_extensions import Self
 
 from ..models.binding_source import BindingSource
@@ -83,7 +84,7 @@ class GatewayBinding:
         from ..models.gateway_binding_spec import GatewayBindingSpec
 
         d = dict(src_dict)
-        created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
+        created_at = isoparse(d.pop("created_at"))
 
         id = d.pop("id")
 
@@ -102,7 +103,7 @@ class GatewayBinding:
 
         spec = GatewayBindingSpec.from_dict(d.pop("spec"))
 
-        updated_at = datetime.datetime.fromisoformat(d.pop("updated_at"))
+        updated_at = isoparse(d.pop("updated_at"))
 
         gateway_binding = cls(
             created_at=created_at,

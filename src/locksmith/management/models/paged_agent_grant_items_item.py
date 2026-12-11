@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+from dateutil.parser import isoparse
 from typing_extensions import Self
 
 from ..models.grant_mode import GrantMode
@@ -102,7 +103,7 @@ class PagedAgentGrantItemsItem:
         d = dict(src_dict)
         agent_id = d.pop("agent_id")
 
-        created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
+        created_at = isoparse(d.pop("created_at"))
 
         id = d.pop("id")
 
@@ -120,7 +121,7 @@ class PagedAgentGrantItemsItem:
             try:
                 if not isinstance(data, str):
                     raise TypeError()
-                expires_at_type_0 = datetime.datetime.fromisoformat(data)
+                expires_at_type_0 = isoparse(data)
 
                 return expires_at_type_0
             except (TypeError, ValueError, AttributeError, KeyError):

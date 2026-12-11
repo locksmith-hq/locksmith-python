@@ -7,6 +7,7 @@ from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+from dateutil.parser import isoparse
 from typing_extensions import Self
 
 from ..models.mcp_layer import McpLayer
@@ -88,11 +89,11 @@ class PagedMcpClientItemsItem:
 
         client_name = d.pop("client_name")
 
-        first_seen_at = datetime.datetime.fromisoformat(d.pop("first_seen_at"))
+        first_seen_at = isoparse(d.pop("first_seen_at"))
 
         id = d.pop("id")
 
-        last_seen_at = datetime.datetime.fromisoformat(d.pop("last_seen_at"))
+        last_seen_at = isoparse(d.pop("last_seen_at"))
 
         layer = McpLayer(d.pop("layer"))
 
@@ -106,7 +107,7 @@ class PagedMcpClientItemsItem:
             try:
                 if not isinstance(data, str):
                     raise TypeError()
-                revoked_at_type_0 = datetime.datetime.fromisoformat(data)
+                revoked_at_type_0 = isoparse(data)
 
                 return revoked_at_type_0
             except (TypeError, ValueError, AttributeError, KeyError):

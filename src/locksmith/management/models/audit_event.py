@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+from dateutil.parser import isoparse
 from typing_extensions import Self
 
 from ..types import UNSET, Unset
@@ -108,7 +109,7 @@ class AuditEvent:
         d = dict(src_dict)
         actor = d.pop("actor")
 
-        at = datetime.datetime.fromisoformat(d.pop("at"))
+        at = isoparse(d.pop("at"))
 
         attrs = AuditEventAttrs.from_dict(d.pop("attrs"))
 

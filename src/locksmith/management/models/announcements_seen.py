@@ -7,6 +7,7 @@ from typing import Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+from dateutil.parser import isoparse
 from typing_extensions import Self
 
 T = TypeVar("T", bound="AnnouncementsSeen")
@@ -39,7 +40,7 @@ class AnnouncementsSeen:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        seen_at = datetime.datetime.fromisoformat(d.pop("seen_at"))
+        seen_at = isoparse(d.pop("seen_at"))
 
         announcements_seen = cls(
             seen_at=seen_at,

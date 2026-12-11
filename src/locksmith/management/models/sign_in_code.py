@@ -7,6 +7,7 @@ from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+from dateutil.parser import isoparse
 from typing_extensions import Self
 
 from ..types import UNSET, Unset
@@ -101,7 +102,7 @@ class SignInCode:
             try:
                 if not isinstance(data, str):
                     raise TypeError()
-                code_expires_at_type_0 = datetime.datetime.fromisoformat(data)
+                code_expires_at_type_0 = isoparse(data)
 
                 return code_expires_at_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
@@ -127,7 +128,7 @@ class SignInCode:
             try:
                 if not isinstance(data, str):
                     raise TypeError()
-                send_after_type_0 = datetime.datetime.fromisoformat(data)
+                send_after_type_0 = isoparse(data)
 
                 return send_after_type_0
             except (TypeError, ValueError, AttributeError, KeyError):

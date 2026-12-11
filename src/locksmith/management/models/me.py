@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+from dateutil.parser import isoparse
 from typing_extensions import Self
 
 if TYPE_CHECKING:
@@ -100,7 +101,7 @@ class Me:
 
         avatar = _parse_avatar(d.pop("avatar"))
 
-        created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
+        created_at = isoparse(d.pop("created_at"))
 
         def _parse_display_name(data: object) -> None | str:
             if data is None:

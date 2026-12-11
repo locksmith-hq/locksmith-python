@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
+from dateutil.parser import isoparse
 from typing_extensions import Self
 
 from ..models.block_duration import BlockDuration
@@ -83,7 +84,7 @@ class NewAgentBlock:
             try:
                 if not isinstance(data, str):
                     raise TypeError()
-                until_type_0 = datetime.datetime.fromisoformat(data)
+                until_type_0 = isoparse(data)
 
                 return until_type_0
             except (TypeError, ValueError, AttributeError, KeyError):

@@ -12,6 +12,7 @@ from typing import (
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+from dateutil.parser import isoparse
 from typing_extensions import Self
 
 T = TypeVar("T", bound="AwsCredentials")
@@ -65,7 +66,7 @@ class AwsCredentials:
         d = dict(src_dict)
         access_key_id = d.pop("AccessKeyId")
 
-        expiration = datetime.datetime.fromisoformat(d.pop("Expiration"))
+        expiration = isoparse(d.pop("Expiration"))
 
         secret_access_key = d.pop("SecretAccessKey")
 

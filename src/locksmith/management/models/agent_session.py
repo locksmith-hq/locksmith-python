@@ -7,6 +7,7 @@ from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+from dateutil.parser import isoparse
 from typing_extensions import Self
 
 from ..models.session_state import SessionState
@@ -124,7 +125,7 @@ class AgentSession:
             try:
                 if not isinstance(data, str):
                     raise TypeError()
-                ended_at_type_0 = datetime.datetime.fromisoformat(data)
+                ended_at_type_0 = isoparse(data)
 
                 return ended_at_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
@@ -133,7 +134,7 @@ class AgentSession:
 
         ended_at = _parse_ended_at(d.pop("ended_at"))
 
-        expires_at = datetime.datetime.fromisoformat(d.pop("expires_at"))
+        expires_at = isoparse(d.pop("expires_at"))
 
         id = d.pop("id")
 
@@ -146,11 +147,11 @@ class AgentSession:
 
         kind = d.pop("kind")
 
-        last_seen_at = datetime.datetime.fromisoformat(d.pop("last_seen_at"))
+        last_seen_at = isoparse(d.pop("last_seen_at"))
 
         slug = d.pop("slug")
 
-        started_at = datetime.datetime.fromisoformat(d.pop("started_at"))
+        started_at = isoparse(d.pop("started_at"))
 
         state = SessionState(d.pop("state"))
 

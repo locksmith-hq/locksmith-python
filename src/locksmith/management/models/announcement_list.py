@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+from dateutil.parser import isoparse
 from typing_extensions import Self
 
 if TYPE_CHECKING:
@@ -75,7 +76,7 @@ class AnnouncementList:
             try:
                 if not isinstance(data, str):
                     raise TypeError()
-                seen_at_type_0 = datetime.datetime.fromisoformat(data)
+                seen_at_type_0 = isoparse(data)
 
                 return seen_at_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
