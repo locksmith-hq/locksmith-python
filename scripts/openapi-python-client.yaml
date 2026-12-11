@@ -1,0 +1,3 @@
+# Settings for openapi-python-client (version pinned in scripts/generate.py).
+# Formatting runs afterwards with this project's own ruff, so the generator runs no hooks.
+post_hooks: []
