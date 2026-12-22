@@ -1,0 +1,28 @@
+{
+  "name": "management-org-header",
+  "description": "A person acting in a team workspace: the SDK sends X-Locksmith-Org with the org's public id when the caller sets it.",
+  "steps": [
+    {
+      "name": "get-agent",
+      "request": {
+        "method": "GET",
+        "path": "/v1/agents/agt_a",
+        "headers": {
+          "Authorization": "Bearer CANARY-person-token-2d8c",
+          "X-Locksmith-Org": "org_team"
+        }
+      },
+      "response": {
+        "json": {
+          "id": "agt_a",
+          "name": "a",
+          "description": "",
+          "created_at": "2026-12-01T00:00:00Z",
+          "updated_at": "2026-12-01T00:00:00Z",
+          "kind": "agent_identity",
+          "limits": null
+        }
+      }
+    }
+  ]
+}

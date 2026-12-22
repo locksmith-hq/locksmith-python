@@ -1,0 +1,88 @@
+{
+  "name": "agent-token-refresh",
+  "description": "The first token lives 30 seconds, less than the 60-second margin. The first call still uses it (one exchange per call at most), and the next call exchanges again before it is sent. The lifetime is `expires_in` on the SDK's own clock, so `expires_at` (long past here) changes nothing.",
+  "steps": [
+    {
+      "name": "exchange",
+      "request": {
+        "method": "POST",
+        "path": "/v1/agent-tokens",
+        "json": {
+          "enrollment_secret": "lse_CANARY-enrollment-7f3a9c"
+        },
+        "absent_headers": [
+          "Authorization"
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "json": {
+          "access_token": "eyJ0.CANARY-agent-token-5b1e.sig",
+          "token_type": "Bearer",
+          "expires_in": 30,
+          "expires_at": "2000-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "grants-with-first-token",
+      "request": {
+        "method": "GET",
+        "path": "/v1/grants",
+        "headers": {
+          "Authorization": "Bearer eyJ0.CANARY-agent-token-5b1e.sig"
+        }
+      },
+      "response": {
+        "json": {
+          "agent_id": "0190d8a4-0000-7000-8000-0000000000a1",
+          "grants": []
+        }
+      }
+    },
+    {
+      "name": "exchange-again",
+      "request": {
+        "method": "POST",
+        "path": "/v1/agent-tokens",
+        "json": {
+          "enrollment_secret": "lse_CANARY-enrollment-7f3a9c"
+        },
+        "absent_headers": [
+          "Authorization"
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "json": {
+          "access_token": "eyJ0.CANARY-agent-token-second-8d2a.sig",
+          "token_type": "Bearer",
+          "expires_in": 900,
+          "expires_at": "2099-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "grants-with-new-token",
+      "request": {
+        "method": "GET",
+        "path": "/v1/grants",
+        "headers": {
+          "Authorization": "Bearer eyJ0.CANARY-agent-token-second-8d2a.sig"
+        }
+      },
+      "response": {
+        "json": {
+          "agent_id": "0190d8a4-0000-7000-8000-0000000000a1",
+          "grants": []
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+# Changelog
+
+## Unreleased (0.1.0b1)
+
+First version in its own repository, moved from `locksmith-sdks` with its history.
+
+### Added
+
+- `agent.kms`: encrypt, decrypt, re-encrypt, data keys, sign, verify and MACs with a KMS key the agent has a grant on.
+- The management client covers the whole current API (229 operations).
+- `authenticate()` on both agent clients, to exchange the token up front.
+- Async token callables for `AsyncAgentClient` and the management client's `_async` calls.
+- `LocksmithError.reason`.
+
+### Fixed
+
+- A token's life is counted from `expires_in` on the local clock, so a wrong system clock no longer causes an exchange
+  before every call or the use of a dead token.
+- After the gateway refuses a token with 401, the next call exchanges again instead of failing until the token expires.
+- A call makes at most one token exchange.
+- Cancelling one task no longer cancels the token exchange that other tasks are waiting for.
+- An empty token or enrollment secret is refused when the client is made.
+- An unexpected success body raises `LocksmithError` instead of `KeyError` or `TypeError`.
+- Paging raises an error when a server repeats a cursor, instead of looping forever.
+- An id of `..` is refused. It used to be dropped from the URL, so the call reached another resource.
+- Certificate chains, revocation lists and log exports come back as files instead of `None`.
+
+### Changed
+
+- The import name is `locksmith_sdk`: `locksmith` on PyPI belongs to another project.
+- Every call times out after 30 seconds by default, and redirects are never followed.

@@ -9,44 +9,43 @@ import copy
 import json
 import pickle
 import threading
-from datetime import datetime, timedelta, timezone
 
 import httpx
 import pytest
 
-from locksmith import AgentClient, AsyncAgentClient, Locksmith, LocksmithError, Secret
-from locksmith.management.api.agents import list_agents
-from locksmith.management.models.agent_enrollment import AgentEnrollment
-from locksmith.management.models.agent_token import AgentToken
-from locksmith.management.types import Response
+from locksmith_sdk import AgentClient, AsyncAgentClient, Locksmith, LocksmithError, Secret
+from locksmith_sdk.management.api.agents import delete_agent, list_agents
+from locksmith_sdk.management.api.certificates import get_certificate_revocation_list
+from locksmith_sdk.management.models.agent_enrollment import AgentEnrollment
+from locksmith_sdk.management.models.agent_token import AgentToken
+from locksmith_sdk.management.types import Response
 
 from .conftest import CANARY
 from .test_scenarios import Seen, assert_no_canary
 
 URL = "https://locksmith.test"
 GW = "https://gateway.test"
-NOW = datetime(2030, 1, 1, tzinfo=timezone.utc)
+NOW = 1_900_000_000.0
 
 
-def token_body(token: str, expires_at: datetime) -> dict:
+def token_body(token: str, expires_in: float) -> dict:
     return {
         "access_token": token,
         "token_type": "Bearer",
-        "expires_in": 900,
-        "expires_at": expires_at.isoformat().replace("+00:00", "Z"),
+        "expires_in": expires_in,
+        "expires_at": "2000-01-01T00:00:00Z",  # ignored: a wrong local clock would misread it
     }
 
 
 class Recorder:
     """A MockTransport handler that records requests and answers exchanges and grants."""
 
-    def __init__(self, expires_in: timedelta = timedelta(minutes=15), delay: float = 0.0) -> None:
+    def __init__(self, expires_in: float = 900, delay: float = 0.0) -> None:
         self.requests: list[httpx.Request] = []
         self.exchanges = 0
         self.expires_in = expires_in
         self.delay = delay
         self.lock = threading.Lock()
-        self.now = NOW  # the server's clock, for the expiry it hands out
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         with self.lock:
@@ -57,7 +56,7 @@ class Recorder:
                 n = self.exchanges
             if self.delay:
                 threading.Event().wait(self.delay)
-            return httpx.Response(200, json=token_body(f"agent-token-{n}", self.now + self.expires_in))
+            return httpx.Response(200, json=token_body(f"agent-token-{n}", self.expires_in))
         if request.url.path == "/v1/grants":
             return httpx.Response(
                 200, json={"agent_id": "0190d8a4-0000-7000-8000-0000000000a1", "grants": []}
@@ -133,23 +132,81 @@ def test_refreshes_within_60_seconds_of_expiry_before_the_call() -> None:
     c = agent(rec)
     c.list_grants()
     assert rec.exchanges == 1
-    c._now = lambda: NOW + timedelta(minutes=15) - timedelta(seconds=61)
+    c._now = lambda: NOW + 900 - 61
     c.list_grants()
     assert rec.exchanges == 1  # still fresh
-    later = NOW + timedelta(minutes=15) - timedelta(seconds=59)
-    rec.now = later
-    c._now = lambda: later
+    c._now = lambda: NOW + 900 - 59
     c.list_grants()
     assert rec.exchanges == 2  # inside the window: exchanged before the call
     assert rec.requests[-1].headers["authorization"] == "Bearer agent-token-2"
 
 
-def test_a_token_that_arrives_stale_is_exchanged_once_more_not_forever() -> None:
-    rec = Recorder(expires_in=timedelta(seconds=-5))
+def test_a_token_that_arrives_stale_is_used_once() -> None:
+    rec = Recorder(expires_in=30)
     c = agent(rec)
     c.list_grants()
-    assert rec.exchanges == 2
-    assert [r.url.path for r in rec.requests] == ["/v1/agent-tokens", "/v1/agent-tokens", "/v1/grants"]
+    c.list_grants()
+    assert [r.url.path for r in rec.requests] == ["/v1/agent-tokens", "/v1/grants"] * 2
+
+
+def test_a_cancelled_task_does_not_cancel_the_shared_exchange() -> None:
+    rec = Recorder()
+
+    async def main() -> None:
+        async def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/v1/agent-tokens":
+                await asyncio.sleep(0.05)
+            return rec(request)
+
+        async with AsyncAgentClient(
+            gateway_url=GW,
+            control_plane_url=URL,
+            enrollment_secret=CANARY["enrollment_secret"],
+            transport=httpx.MockTransport(handler),
+        ) as c:
+            impatient = asyncio.create_task(c.list_grants())
+            patient = asyncio.create_task(c.list_grants())
+            await asyncio.sleep(0.01)
+            impatient.cancel()
+            assert (await patient).grants == []
+            with pytest.raises(asyncio.CancelledError):
+                await impatient
+
+    asyncio.run(main())
+    assert rec.exchanges == 1
+
+
+def test_authenticate_exchanges_now() -> None:
+    rec = Recorder()
+    c = agent(rec)
+    c.authenticate()
+    c.list_grants()
+    assert [r.url.path for r in rec.requests] == ["/v1/agent-tokens", "/v1/grants"]
+
+
+def test_async_token_callbacks() -> None:
+    async def token() -> str:
+        return "from-async"
+
+    seen_auth: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_auth.append(request.headers["authorization"])
+        return httpx.Response(200, json={"items": [], "agent_id": "a", "grants": [], "upstreams": []})
+
+    async def main() -> None:
+        async with AsyncAgentClient(
+            gateway_url=GW, token=token, transport=httpx.MockTransport(handler)
+        ) as agent_client:
+            await agent_client.list_mcp_upstreams()
+        async with Locksmith(URL, token=token, async_transport=httpx.MockTransport(handler)) as ls:
+            await ls.call_async(list_agents)
+
+    asyncio.run(main())
+    assert seen_auth == ["Bearer from-async"] * 2
+    with AgentClient(gateway_url=GW, token=token, transport=httpx.MockTransport(handler)) as sync_client:
+        with pytest.raises(TypeError, match="async client"):
+            sync_client.list_grants()
 
 
 def test_exchange_sends_no_authorization_header() -> None:
@@ -188,6 +245,14 @@ def test_options_are_checked() -> None:
         AgentClient(gateway_url=GW, control_plane_url=URL, workload_policy="p")
     with pytest.raises(ValueError):
         AgentClient(gateway_url=GW, enrollment_secret="x")  # no control plane URL
+    for empty in (
+        {"enrollment_secret": ""},
+        {"token": ""},
+        {"workload_policy": "", "oidc_token": "x"},
+        {"workload_policy": "p", "oidc_token": ""},
+    ):
+        with pytest.raises(ValueError, match="empty"):
+            AgentClient(gateway_url=GW, control_plane_url=URL, **empty)
 
 
 # -- relay ---------------------------------------------------------------------------------------------
@@ -204,6 +269,55 @@ def test_relay_sends_text_as_body_and_bytes_as_body_base64() -> None:
     c.relay("s", 1, "POST", "https://api.test/x", body="héllo")
     wire = json.loads(rec.requests[-1].content)
     assert wire["body"] == "héllo" and "body_base64" not in wire and "headers" not in wire
+
+
+@pytest.mark.parametrize("body", ["not json", "null", "[]", "{}"])
+def test_an_unexpected_success_body_is_an_sdk_error(body: str) -> None:
+    c = AgentClient(
+        gateway_url=GW, token="t", transport=httpx.MockTransport(lambda _: httpx.Response(200, text=body))
+    )
+    for call in (
+        c.list_grants,
+        c.list_mcp_upstreams,
+        c.aws_credentials,
+        lambda: c.relay("s", 1, "GET", "https://x/"),
+        lambda: c.kms.encrypt("k", b"x"),
+        lambda: c.kms.verify("k", b"m", b"s"),
+    ):
+        with pytest.raises(LocksmithError, match="unexpected"):
+            call()
+
+
+def test_kms_takes_bytes_only() -> None:
+    with pytest.raises(TypeError, match="plaintext must be bytes"):
+        agent(Recorder()).kms.encrypt("k", "text")  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("bad", ["", ".", ".."])
+def test_ids_stay_in_their_path_segment(bad: str) -> None:
+    rec = Recorder()
+    with pytest.raises(ValueError, match="an id must not"):
+        agent(rec).kms.sign(bad, b"m")
+    with Locksmith(URL, token="t", transport=httpx.MockTransport(rec)) as ls:
+        with pytest.raises(ValueError, match="an id must not"):
+            delete_agent.sync_detailed(bad, client=ls.api)
+
+
+def test_binary_answers_come_back_as_files() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=b"\x30\xff", headers={"content-type": "application/pkix-crl"})
+
+    with Locksmith(URL, token="t", transport=httpx.MockTransport(handler)) as ls:
+        assert ls.call(get_certificate_revocation_list, ca_id="ca_a").payload.read() == b"\x30\xff"
+
+
+def test_paging_stops_when_the_server_repeats_a_cursor() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"items": [], "next": "same"})
+
+    with Locksmith(URL, token="t", transport=httpx.MockTransport(handler)) as ls:
+        with pytest.raises(LocksmithError, match="repeated a page cursor"):
+            list(ls.pages(list_agents))
 
 
 def test_gateway_auth_refuses_another_origin() -> None:
@@ -316,13 +430,15 @@ def test_generated_models_and_responses_hide_credentials() -> None:
                 "id": "agt_a",
                 "name": "a",
                 "description": "",
+                "kind": "agent_identity",
+                "limits": None,
                 "created_at": "2026-12-01T00:00:00Z",
                 "updated_at": "2026-12-01T00:00:00Z",
             },
             "enrollment_secret": CANARY["enrollment_secret"],
         }
     )
-    tok = AgentToken.from_dict(token_body(CANARY["agent_token"], NOW))
+    tok = AgentToken.from_dict(token_body(CANARY["agent_token"], 900))
     raw = Response(
         status_code=200, content=json.dumps({"t": CANARY["agent_token"]}).encode(), headers={}, parsed=None
     )

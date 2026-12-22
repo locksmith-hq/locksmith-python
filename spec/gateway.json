@@ -1,0 +1,761 @@
+{
+  "components": {
+    "responses": {
+      "BadRequest": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "The request is malformed; `reason` names the check"
+      },
+      "Error": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "A fixed error slug; never upstream, key or secret text"
+      },
+      "Refused": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "Refused: `no_grant`, `denied`, `denied_address`, `agents_paused`, `agent_blocked` and similar slugs"
+      },
+      "Unauthenticated": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "Missing, invalid, expired or revoked agent token (`unauthenticated`)"
+      },
+      "Unavailable": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "A dependency is down, so the gateway refuses (fail closed): `audit_unavailable`, `binding_unavailable`, `unavailable`"
+      },
+      "Upstream": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "The gateway could not complete the call or withheld the answer (for example `grants_unavailable`, `upstream_error`, `redaction_failed`)"
+      }
+    },
+    "schemas": {
+      "AwsCredentials": {
+        "properties": {
+          "AccessKeyId": {
+            "type": "string"
+          },
+          "Expiration": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "SecretAccessKey": {
+            "type": "string"
+          },
+          "SessionToken": {
+            "type": "string"
+          },
+          "Version": {
+            "const": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "Version",
+          "AccessKeyId",
+          "SecretAccessKey",
+          "SessionToken",
+          "Expiration"
+        ],
+        "type": "object"
+      },
+      "AwsCredentialsRequest": {
+        "properties": {
+          "duration_secs": {
+            "description": "Requested lifetime; default 900, clamped to the grant and binding",
+            "minimum": 900,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "role_arn": {
+            "description": "The bound role, instead of secret_id",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "secret_id": {
+            "description": "The binding's base-credential secret",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "Error": {
+        "properties": {
+          "error": {
+            "description": "A fixed slug, such as `no_grant` or `unauthenticated`",
+            "type": "string"
+          },
+          "reason": {
+            "description": "For `bad_request`: which check failed, a fixed slug",
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "request_id"
+        ],
+        "type": "object"
+      },
+      "Grant": {
+        "properties": {
+          "allowed_origin": {
+            "description": "The origin this gateway sends the secret to; null when this gateway has no binding for it",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "current_version": {
+            "description": "The secret's newest version, when known",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "environment": {
+            "description": "The name of the secret's environment",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mode": {
+            "description": "How the grant may be used, for example `relay`",
+            "type": "string"
+          },
+          "project": {
+            "description": "The name of the secret's project; with environment, tells apart two keys with one name",
+            "type": "string"
+          },
+          "public_id": {
+            "description": "The secret's public id (sec_...), as the console shows it",
+            "type": "string"
+          },
+          "secret_id": {
+            "description": "Pass this to POST /v1/relay",
+            "format": "uuid",
+            "type": "string"
+          },
+          "secret_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "secret_id",
+          "secret_name",
+          "mode",
+          "expires_at",
+          "allowed_origin"
+        ],
+        "type": "object"
+      },
+      "GrantList": {
+        "properties": {
+          "agent_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "grants": {
+            "items": {
+              "$ref": "#/components/schemas/Grant"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "agent_id",
+          "grants"
+        ],
+        "type": "object"
+      },
+      "Header": {
+        "description": "[name, value]",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 2,
+        "minItems": 2,
+        "type": "array"
+      },
+      "KmsRequest": {
+        "additionalProperties": false,
+        "description": "Inputs for one KMS operation, each base64. Which ones an operation needs: `encrypt` plaintext; `decrypt` and `re_encrypt` ciphertext; `sign` and `generate_mac` message; `verify` message and signature; `verify_mac` message and mac; `generate_data_key` none. `context` is optional and must be sent again to decrypt.",
+        "properties": {
+          "ciphertext": {
+            "contentEncoding": "base64",
+            "description": "A ciphertext this key made (`decrypt`, `re_encrypt`).",
+            "type": "string"
+          },
+          "context": {
+            "contentEncoding": "base64",
+            "description": "Encryption context bound to the ciphertext.",
+            "type": "string"
+          },
+          "mac": {
+            "contentEncoding": "base64",
+            "description": "MAC to check (`verify_mac`).",
+            "type": "string"
+          },
+          "message": {
+            "contentEncoding": "base64",
+            "description": "Message to sign or MAC, or to check (`sign`, `verify`, `generate_mac`, `verify_mac`).",
+            "type": "string"
+          },
+          "new_context": {
+            "contentEncoding": "base64",
+            "description": "For `re_encrypt`: the context of the new ciphertext (default: `context`).",
+            "type": "string"
+          },
+          "plaintext": {
+            "contentEncoding": "base64",
+            "description": "Data to encrypt (`encrypt`).",
+            "type": "string"
+          },
+          "signature": {
+            "contentEncoding": "base64",
+            "description": "Signature to check (`verify`).",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "KmsResult": {
+        "description": "The result. Fields present depend on the operation: `encrypt` and `re_encrypt` ciphertext; `decrypt` plaintext; `generate_data_key` plaintext and ciphertext; `sign` signature; `generate_mac` mac; `verify` and `verify_mac` valid.",
+        "properties": {
+          "ciphertext": {
+            "contentEncoding": "base64",
+            "description": "The new ciphertext.",
+            "type": "string"
+          },
+          "key_version": {
+            "description": "The key version used.",
+            "format": "int32",
+            "minimum": 1,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "mac": {
+            "contentEncoding": "base64",
+            "description": "The MAC.",
+            "type": "string"
+          },
+          "plaintext": {
+            "contentEncoding": "base64",
+            "description": "The plaintext, or the new data key.",
+            "type": "string"
+          },
+          "signature": {
+            "contentEncoding": "base64",
+            "description": "The signature.",
+            "type": "string"
+          },
+          "source_key_version": {
+            "description": "For `re_encrypt`: the version of the ciphertext sent.",
+            "format": "int32",
+            "minimum": 1,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "valid": {
+            "description": "Whether the signature or MAC checks out.",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "RelayRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "description": "Text body; not with body_base64",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "body_base64": {
+            "description": "Binary body, base64; not with body",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "headers": {
+            "description": "Request headers as [[name, value], ...] or {name: value}. Authorization, Proxy-Authorization and Cookie are refused: the gateway adds the credential.",
+            "oneOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Header"
+                },
+                "type": "array"
+              },
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "method": {
+            "description": "HTTP method, for example GET",
+            "type": "string"
+          },
+          "secret_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "url": {
+            "description": "The upstream URL; its origin must match the secret's binding",
+            "type": "string"
+          },
+          "version": {
+            "description": "The secret version to inject",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "secret_id",
+          "version",
+          "method",
+          "url"
+        ],
+        "type": "object"
+      },
+      "RelayResponse": {
+        "properties": {
+          "body": {
+            "description": "The redacted body, when it is UTF-8",
+            "type": "string"
+          },
+          "body_base64": {
+            "description": "The redacted body, base64, when it is not UTF-8",
+            "type": "string"
+          },
+          "headers": {
+            "items": {
+              "$ref": "#/components/schemas/Header"
+            },
+            "type": "array"
+          },
+          "status": {
+            "description": "The upstream status",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status",
+          "headers"
+        ],
+        "type": "object"
+      },
+      "UpstreamList": {
+        "properties": {
+          "upstreams": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "upstreams"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "agent_token": {
+        "bearerFormat": "JWT",
+        "description": "A short-lived agent token (about 15 minutes) from the control plane's POST /v1/agent-tokens or POST /v1/workload-tokens.",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "What an agent calls with its short-lived agent token: list its grants, relay an HTTP call with a secret injected by the gateway, and get short-lived AWS credentials. No operation returns a stored secret value. The agent token comes from the control plane (POST /v1/agent-tokens with an enrollment secret, or POST /v1/workload-tokens with a CI or Kubernetes OIDC token). Git smart-HTTP (/git/{host}/...) and MCP (/mcp, /mcp/upstream/{name}) are protocol endpoints for git and MCP clients and are not described here.",
+    "license": {
+      "name": "see repository"
+    },
+    "title": "Locksmith gateway API (agent side)",
+    "version": "0.1.0-beta.5"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/healthz": {
+      "get": {
+        "operationId": "get_healthz",
+        "responses": {
+          "200": {
+            "description": "Serving"
+          }
+        },
+        "summary": "Liveness",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/readyz": {
+      "get": {
+        "operationId": "get_readyz",
+        "responses": {
+          "200": {
+            "description": "Ready"
+          },
+          "503": {
+            "description": "Not ready yet"
+          }
+        },
+        "summary": "Readiness",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/v1/aws/credentials": {
+      "post": {
+        "operationId": "create_aws_credentials",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AwsCredentialsRequest"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AwsCredentials"
+                }
+              }
+            },
+            "description": "Credentials (sensitive: short-lived, keep them in memory)"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "502": {
+            "$ref": "#/components/responses/Upstream"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "agent_token": []
+          }
+        ],
+        "summary": "Short-lived AWS credentials from STS for a bound role, in the AWS CLI credential_process format",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/v1/grants": {
+      "get": {
+        "operationId": "list_grants",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrantList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "502": {
+            "$ref": "#/components/responses/Upstream"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "agent_token": []
+          }
+        ],
+        "summary": "The calling agent's unexpired grants (names and ids, never a value)",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/v1/kms/keys/{key_id}/{operation}": {
+      "post": {
+        "operationId": "kms_operation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "operation",
+            "required": true,
+            "schema": {
+              "enum": [
+                "encrypt",
+                "decrypt",
+                "generate_data_key",
+                "re_encrypt",
+                "sign",
+                "verify",
+                "generate_mac",
+                "verify_mac"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KmsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KmsResult"
+                }
+              }
+            },
+            "description": "The operation ran. Answers are `Cache-Control: no-store`."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "agent_token": []
+          }
+        ],
+        "summary": "Use a Locksmith KMS key the agent has a grant on, without ever holding the key",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/v1/mcp/upstreams": {
+      "get": {
+        "operationId": "list_mcp_upstreams",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpstreamList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "502": {
+            "$ref": "#/components/responses/Upstream"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "agent_token": []
+          }
+        ],
+        "summary": "Names of the upstream MCP servers the calling agent may use through /mcp/upstream/{name}",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/v1/relay": {
+      "post": {
+        "operationId": "relay",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelayRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelayResponse"
+                }
+              }
+            },
+            "description": "The upstream answered. `status` is the upstream status, which may itself be an error."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "502": {
+            "$ref": "#/components/responses/Upstream"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "agent_token": []
+          }
+        ],
+        "summary": "Send one HTTP request with a granted secret injected by the gateway; the response comes back redacted",
+        "tags": [
+          "agent"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "description": "Liveness and readiness",
+      "name": "health"
+    },
+    {
+      "description": "Agent-token routes",
+      "name": "agent"
+    }
+  ]
+}

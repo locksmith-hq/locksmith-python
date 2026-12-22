@@ -1,0 +1,16 @@
+{
+  "description": "Values a test hands to an SDK that must never appear in an error message, a log line, a debug or string form of an object, or an exception. Every language's leak test checks all of them.",
+  "values": {
+    "enrollment_secret": "lse_CANARY-enrollment-7f3a9c",
+    "agent_token": "eyJ0.CANARY-agent-token-5b1e.sig",
+    "agent_token_2": "eyJ0.CANARY-agent-token-second-8d2a.sig",
+    "person_token": "CANARY-person-token-2d8c",
+    "oidc_token": "CANARY-oidc-token-9e4f",
+    "aws_secret": "CANARY-aws-secret-1a6b",
+    "aws_session": "CANARY-aws-session-3c7d",
+    "kms_plaintext": "CANARY-kms-plaintext-6b2d",
+    "kms_plaintext_base64": "Q0FOQVJZLWttcy1wbGFpbnRleHQtNmIyZA==",
+    "kms_data_key": "CANARY-kms-data-key-0f8e",
+    "kms_data_key_base64": "Q0FOQVJZLWttcy1kYXRhLWtleS0wZjhl"
+  }
+}

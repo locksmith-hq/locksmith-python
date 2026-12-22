@@ -1,3 +1,8 @@
 # Settings for openapi-python-client (version pinned in scripts/generate.py).
 # Formatting runs afterwards with this project's own ruff, so the generator runs no hooks.
 post_hooks: []
+# The binary answers: without this their endpoints return None.
+content_type_overrides:
+  application/pem-certificate-chain: application/octet-stream
+  application/pkix-crl: application/octet-stream
+  application/x-ndjson: application/octet-stream
