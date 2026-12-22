@@ -1,0 +1,28 @@
+name: pr-title
+
+# The title becomes the commit on main, so it is a Conventional Commit: "type(scope): subject", with a `!` before the
+# colon for a breaking change. Changing the title runs only this again.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Conventional Commit title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          types='feat|fix|perf|refactor|docs|test|ci|build|chore|style|revert'
+          if ! grep -qE "^($types)(\([^() ]+\))?!?: [^ ]" <<<"$TITLE"; then
+            echo "::error::The title must look like 'fix: subject' or 'feat(scope): subject'. Types: ${types//|/, }"
+            exit 1
+          fi

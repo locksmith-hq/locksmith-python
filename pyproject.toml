@@ -27,8 +27,10 @@ Changelog = "https://github.com/locksmith-hq/locksmith-python/blob/main/CHANGELO
 
 [dependency-groups]
 dev = [
+    "mypy==2.5.0",
     "pytest==9.2.0",
     "ruff==0.17.7",
+    "types-python-dateutil==2.9.0.20261218",
 ]
 
 [build-system]
@@ -58,3 +60,13 @@ select = ["E", "F", "I", "B", "UP", "BLE"]
 # Generated code: formatted by ruff, not linted.
 "src/locksmith_sdk/management/**" = ["ALL"]
 "src/locksmith_sdk/_gateway/**" = ["ALL"]
+
+[tool.mypy]
+files = ["src/locksmith_sdk", "tests"]
+python_version = "3.10"
+strict = true
+
+[[tool.mypy.overrides]]
+# Generated code: checked where our code uses it, not itself.
+module = ["locksmith_sdk.management.*", "locksmith_sdk._gateway.*"]
+ignore_errors = true

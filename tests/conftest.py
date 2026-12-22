@@ -7,6 +7,7 @@ import subprocess
 import sys
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
@@ -35,8 +36,9 @@ class MockServer:
             raise RuntimeError(f"mock server did not start: {line!r}")
         self.url = f"http://127.0.0.1:{int(line.split()[1])}"
 
-    def verify(self) -> dict:
-        return httpx.get(f"{self.url}/__mock/verify").json()
+    def verify(self) -> dict[str, Any]:
+        report: dict[str, Any] = httpx.get(f"{self.url}/__mock/verify").json()
+        return report
 
     def stop(self) -> None:
         self.proc.kill()

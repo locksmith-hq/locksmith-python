@@ -5,13 +5,16 @@ from __future__ import annotations
 import base64
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, TypeVar
 from uuid import UUID
 
 from ._paths import path_segment
 from .errors import LocksmithError
 
 BytesLike = bytes | bytearray | memoryview
+
+
+T = TypeVar("T")
 
 
 @dataclass(frozen=True)
@@ -74,7 +77,7 @@ def _request(key: str | UUID, operation: str, **inputs: BytesLike | None) -> tup
     return f"/v1/kms/keys/{path_segment(key)}/{operation}", body
 
 
-def _parse(make: Callable[[dict[str, Any]], Any], answer: Any) -> Any:
+def _parse(make: Callable[[dict[str, Any]], T], answer: Any) -> T:
     try:
         return make(answer)
     except (KeyError, TypeError, ValueError, AttributeError):

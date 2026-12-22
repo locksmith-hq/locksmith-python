@@ -15,6 +15,7 @@ class Secret:
     """
 
     __slots__ = ("_v",)
+    _v: str
 
     def __init__(self, value: str) -> None:
         if not isinstance(value, str):

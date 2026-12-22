@@ -9,6 +9,8 @@ import copy
 import json
 import pickle
 import threading
+from http import HTTPStatus
+from typing import Any
 
 import httpx
 import pytest
@@ -28,7 +30,7 @@ GW = "https://gateway.test"
 NOW = 1_900_000_000.0
 
 
-def token_body(token: str, expires_in: float) -> dict:
+def token_body(token: str, expires_in: float) -> dict[str, Any]:
     return {
         "access_token": token,
         "token_type": "Bearer",
@@ -66,7 +68,7 @@ class Recorder:
         return httpx.Response(404, json={"error": "not_found", "request_id": "r"})
 
 
-def agent(rec: Recorder, **kw) -> AgentClient:
+def agent(rec: Recorder, **kw: Any) -> AgentClient:
     c = AgentClient(
         gateway_url=GW,
         control_plane_url=URL,
@@ -245,12 +247,13 @@ def test_options_are_checked() -> None:
         AgentClient(gateway_url=GW, control_plane_url=URL, workload_policy="p")
     with pytest.raises(ValueError):
         AgentClient(gateway_url=GW, enrollment_secret="x")  # no control plane URL
-    for empty in (
+    empties: tuple[dict[str, Any], ...] = (
         {"enrollment_secret": ""},
         {"token": ""},
         {"workload_policy": "", "oidc_token": "x"},
         {"workload_policy": "p", "oidc_token": ""},
-    ):
+    )
+    for empty in empties:
         with pytest.raises(ValueError, match="empty"):
             AgentClient(gateway_url=GW, control_plane_url=URL, **empty)
 
@@ -439,8 +442,11 @@ def test_generated_models_and_responses_hide_credentials() -> None:
         }
     )
     tok = AgentToken.from_dict(token_body(CANARY["agent_token"], 900))
-    raw = Response(
-        status_code=200, content=json.dumps({"t": CANARY["agent_token"]}).encode(), headers={}, parsed=None
+    raw: Response[None] = Response(
+        status_code=HTTPStatus.OK,
+        content=json.dumps({"t": CANARY["agent_token"]}).encode(),
+        headers={},
+        parsed=None,
     )
     for obj in (enrollment, tok, raw):
         assert all(v not in repr(obj) and v not in str(obj) for v in CANARY.values())
