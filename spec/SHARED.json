@@ -1,9 +1,9 @@
 {
   "source": "locksmith-hq/locksmith-sdks",
-  "commit": "8544411415fab53ec798bbcb6e766296eaaef18b",
+  "commit": "cf62c7828a22fbe33615c3ad0f772163df9e1e20",
   "files": {
     "fixtures/canary.json": "75bfb4d285858d1245cc294328d6dad7fe5e79927c5510d8758c44e9fe121b88",
-    "fixtures/mock_server.py": "42694743c3308ccde04b0a53a2a6cc15d7a1caa8de18b82673fae7b95d875ef8",
+    "fixtures/mock_server.py": "886f553e927b6822d7c5ca86c649d93f74ce1a92abb9823383c3ff0c0ed46c17",
     "fixtures/scenarios/agent-relay.json": "cc59f553021746e325399efd399dba86132eca09a240b5d31ed3ec70e3843389",
     "fixtures/scenarios/agent-token-refresh.json": "686394961dd9609f9d23f47ccf49a6993b145cc9df01a9cfd33ce5adb58046b8",
     "fixtures/scenarios/aws-credentials.json": "7531120828a48e919a7cda1382767ad5c4ae410783133c5fd038c26ad3c50c01",
