@@ -1,0 +1,11 @@
+# gitleaks (.github/workflows/security.yml): the default rules, minus the values that are made up on purpose.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Canaries: the fake credentials the shared scenarios use to prove nothing leaks"
+regexes = ['''CANARY-''', '''Q0FOQVJZL'''] # the second is the first in base64
+
+[[allowlists]]
+description = "SHA-256 hashes of the shared files"
+paths = ['''^spec/SHARED\.json$''']

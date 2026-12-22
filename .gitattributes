@@ -1,3 +1,5 @@
+# The same bytes on every system: generated files and shared scenarios are compared.
+* text=auto eol=lf
 src/locksmith_sdk/management/** linguist-generated=true
 src/locksmith_sdk/_gateway/** linguist-generated=true
 spec/*.json linguist-generated=true

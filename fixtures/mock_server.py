@@ -20,6 +20,7 @@ nothing else was called). Matching rules for a step's `request`:
 """
 
 import json
+import socketserver
 import sys
 import threading
 import urllib.parse
@@ -114,10 +115,18 @@ def handler(state):
     return H
 
 
+class Server(ThreadingHTTPServer):
+    def server_bind(self):
+        # HTTPServer also looks up the host's DNS name here, which takes many seconds on macOS. Nothing uses it.
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 def main():
-    scenario = json.load(open(sys.argv[1]))
+    with open(sys.argv[1], encoding="utf-8") as f:
+        scenario = json.load(f)
     state = State(scenario["steps"])
-    server = ThreadingHTTPServer(("127.0.0.1", 0), handler(state))
+    server = Server(("127.0.0.1", 0), handler(state))
     print(f"PORT {server.server_address[1]}", flush=True)
     server.serve_forever()
 

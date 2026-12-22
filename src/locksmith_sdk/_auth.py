@@ -12,7 +12,7 @@ from ._secret import Secret
 
 SyncTokenSource = str | Secret | Callable[[], str | Secret]
 # The async clients also take a callback that returns an awaitable (an `async def`).
-TokenSource = SyncTokenSource | Callable[[], Awaitable[str | Secret]]
+TokenSource = str | Secret | Callable[[], str | Secret | Awaitable[str | Secret]]
 Source = Secret | Callable[[], Any]
 
 
