@@ -6,9 +6,9 @@ import base64
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Any
-from urllib.parse import quote
 from uuid import UUID
 
+from ._paths import path_segment
 from .errors import LocksmithError
 
 BytesLike = bytes | bytearray | memoryview
@@ -64,8 +64,6 @@ class KmsVerification:
 
 
 def _request(key: str | UUID, operation: str, **inputs: BytesLike | None) -> tuple[str, dict[str, str]]:
-    if not str(key):
-        raise ValueError("key is empty")
     body = {}
     for name, value in inputs.items():
         if value is None:
@@ -73,7 +71,7 @@ def _request(key: str | UUID, operation: str, **inputs: BytesLike | None) -> tup
         if not isinstance(value, BytesLike):
             raise TypeError(f"{name} must be bytes")
         body[name] = base64.b64encode(value).decode("ascii")
-    return f"/v1/kms/keys/{quote(str(key), safe='')}/{operation}", body
+    return f"/v1/kms/keys/{path_segment(key)}/{operation}", body
 
 
 def _parse(make: Callable[[dict[str, Any]], Any], answer: Any) -> Any:

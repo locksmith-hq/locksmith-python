@@ -22,6 +22,8 @@ First version in its own repository, moved from `locksmith-sdks` with its histor
 - An empty token or enrollment secret is refused when the client is made.
 - An unexpected success body raises `LocksmithError` instead of `KeyError` or `TypeError`.
 - Paging raises an error when a server repeats a cursor, instead of looping forever.
+- An id of `..` is refused. It used to be dropped from the URL, so the call reached another resource.
+- Certificate chains, revocation lists and log exports come back as files instead of `None`.
 
 ### Changed
 

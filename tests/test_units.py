@@ -14,7 +14,8 @@ import httpx
 import pytest
 
 from locksmith_sdk import AgentClient, AsyncAgentClient, Locksmith, LocksmithError, Secret
-from locksmith_sdk.management.api.agents import list_agents
+from locksmith_sdk.management.api.agents import delete_agent, list_agents
+from locksmith_sdk.management.api.certificates import get_certificate_revocation_list
 from locksmith_sdk.management.models.agent_enrollment import AgentEnrollment
 from locksmith_sdk.management.models.agent_token import AgentToken
 from locksmith_sdk.management.types import Response
@@ -290,6 +291,24 @@ def test_an_unexpected_success_body_is_an_sdk_error(body: str) -> None:
 def test_kms_takes_bytes_only() -> None:
     with pytest.raises(TypeError, match="plaintext must be bytes"):
         agent(Recorder()).kms.encrypt("k", "text")  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("bad", ["", ".", ".."])
+def test_ids_stay_in_their_path_segment(bad: str) -> None:
+    rec = Recorder()
+    with pytest.raises(ValueError, match="an id must not"):
+        agent(rec).kms.sign(bad, b"m")
+    with Locksmith(URL, token="t", transport=httpx.MockTransport(rec)) as ls:
+        with pytest.raises(ValueError, match="an id must not"):
+            delete_agent.sync_detailed(bad, client=ls.api)
+
+
+def test_binary_answers_come_back_as_files() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=b"\x30\xff", headers={"content-type": "application/pkix-crl"})
+
+    with Locksmith(URL, token="t", transport=httpx.MockTransport(handler)) as ls:
+        assert ls.call(get_certificate_revocation_list, ca_id="ca_a").payload.read() == b"\x30\xff"
 
 
 def test_paging_stops_when_the_server_repeats_a_cursor() -> None:

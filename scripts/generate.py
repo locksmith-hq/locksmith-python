@@ -18,7 +18,8 @@ project's ruff:
 3. `types.Response` hides its raw `content`, `client.AuthenticatedClient` hides its token, headers and
    cookies from their repr, and `errors.UnexpectedStatus` no longer copies the response body into its
    message, for the same reason.
-4. Every file gets a header saying it is generated.
+4. Path parameters go through `locksmith_sdk._paths.path_segment`, which refuses "..".
+5. Every file gets a header saying it is generated.
 
 Version 0.29.1 is the newest openapi-python-client that targets httpx; 0.30 moved to the httpx2 fork.
 """
@@ -100,6 +101,11 @@ def hide_sensitive_fields(text: str) -> str:
     return FIELD_RE.sub(repl, text)
 
 
+def fix_path_parameters(text: str) -> str:
+    text = text.replace("from urllib.parse import quote\n", "from locksmith_sdk._paths import path_segment\n")
+    return re.sub(r"\bquote\(str\((\w+)\), safe=\"\"\)", r"path_segment(\1)", text)
+
+
 def fix_types(text: str) -> str:
     text = text.replace("from attrs import define\n", "from attrs import define, field\n")
     return text.replace("    content: bytes\n", "    content: bytes = field(repr=False)\n")
@@ -152,6 +158,7 @@ def generate(spec: str, out: Path) -> None:
             text = fix_str_enum(text)
             text = fix_isoformat(text)
             text = hide_sensitive_fields(text)
+            text = fix_path_parameters(text)
             if f.relative_to(dest).as_posix() == "types.py":
                 text = fix_types(text)
             if f.relative_to(dest).as_posix() == "errors.py":
