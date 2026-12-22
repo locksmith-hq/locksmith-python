@@ -1,0 +1,49 @@
+{
+  "name": "mcp-upstreams",
+  "description": "An agent lists the upstream MCP servers it may reach through the gateway.",
+  "steps": [
+    {
+      "name": "exchange",
+      "request": {
+        "method": "POST",
+        "path": "/v1/agent-tokens",
+        "json": {
+          "enrollment_secret": "lse_CANARY-enrollment-7f3a9c"
+        },
+        "absent_headers": [
+          "Authorization"
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "json": {
+          "access_token": "eyJ0.CANARY-agent-token-5b1e.sig",
+          "token_type": "Bearer",
+          "expires_in": 900,
+          "expires_at": "2099-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "upstreams",
+      "request": {
+        "method": "GET",
+        "path": "/v1/mcp/upstreams",
+        "headers": {
+          "Authorization": "Bearer eyJ0.CANARY-agent-token-5b1e.sig"
+        }
+      },
+      "response": {
+        "json": {
+          "upstreams": [
+            "github",
+            "linear"
+          ]
+        }
+      }
+    }
+  ]
+}

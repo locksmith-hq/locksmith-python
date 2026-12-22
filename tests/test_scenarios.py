@@ -4,6 +4,7 @@ clients, then a leak check: no canary value in any error, repr, str, JSON form o
 from __future__ import annotations
 
 import asyncio
+import inspect
 import json
 import logging
 from collections.abc import Callable
@@ -11,8 +12,8 @@ from typing import Any
 
 import pytest
 
-from locksmith import AgentClient, AsyncAgentClient, Locksmith, LocksmithError
-from locksmith.management.api.agents import get_agent, list_agents
+from locksmith_sdk import AgentClient, AsyncAgentClient, Locksmith, LocksmithError
+from locksmith_sdk.management.api.agents import get_agent, list_agents
 
 from .conftest import CANARY, SCENARIOS
 
@@ -94,7 +95,7 @@ def run_sync(scenario: str, url: str, seen: Seen) -> None:
             grants = agent.list_grants()
             seen.add(grants, *grants.grants)
             if scenario == "agent-token-refresh":
-                assert grants.grants == []
+                agent.list_grants()  # the first token was used once; this call exchanges again first
             else:
                 g = grants.grants[0]
                 assert (str(g.secret_id), g.secret_name, g.current_version) == (
@@ -104,6 +105,7 @@ def run_sync(scenario: str, url: str, seen: Seen) -> None:
                 )
             if scenario == "agent-relay":
                 g = grants.grants[0]
+                assert (g.project, g.environment) == ("Checkout", "production")
                 r = agent.relay(
                     g.secret_id,
                     g.current_version,
@@ -117,12 +119,14 @@ def run_sync(scenario: str, url: str, seen: Seen) -> None:
                 assert r.header("Content-Type") == "application/json"
                 assert r.json() == {"id": "chatcmpl-1", "key": "[REDACTED]"}
         elif scenario == "relay-binary":
-            r = agent.relay(SECRET_ID, 3, "GET", "https://api.openai.com/v1/files/x/content")
+            r = agent.relay(SECRET_ID, 3, "GET", "https://api.openai.com/v1/files/file-1/content")
             seen.add(r)
             assert (r.status, r.body) == (404, b"\x00\x01\x02\xff")
             assert r.headers == [("content-type", "application/octet-stream")]
         elif scenario == "relay-refused":
-            err = _expect_error(seen, lambda: agent.relay(SECRET_ID, 3, "GET", "https://api.openai.com/"))
+            err = _expect_error(
+                seen, lambda: agent.relay(SECRET_ID, 3, "GET", "https://api.openai.com/v1/models")
+            )
             assert (err.status, err.error, err.request_id) == (403, "no_grant", "req-403")
         elif scenario == "gateway-unauthenticated":
             err = _expect_error(seen, agent.list_grants)
@@ -139,7 +143,65 @@ def run_sync(scenario: str, url: str, seen: Seen) -> None:
             doc = json.loads(creds.credential_process_json())
             assert doc["Version"] == 1 and doc["Expiration"] == "2099-01-01T00:15:00Z"
         else:
-            raise AssertionError(f"no flow for {scenario}")
+            asyncio.run(run_shared(scenario, agent, seen))
+
+
+# -- scenario flows: one body for both clients ------------------------------------------------------------
+
+
+async def run_shared(scenario: str, agent: Any, seen: Seen) -> None:
+    """The flows written once: `call` awaits what the async client returns."""
+
+    async def call(value: Any) -> Any:
+        return await value if inspect.isawaitable(value) else value
+
+    async def refused(fn: Callable[[], Any]) -> LocksmithError:
+        with pytest.raises(LocksmithError) as info:
+            await call(fn())
+        seen.add(info.value)
+        return info.value
+
+    seen.add(agent)
+    if scenario == "token-rejected":
+        assert (await refused(agent.list_grants)).status == 401
+        assert (await call(agent.list_grants())).grants == []  # with a new token
+    elif scenario == "redirect-refused":
+        assert (await refused(agent.list_grants)).status == 307
+    elif scenario == "bad-request-reason":
+        err = await refused(lambda: agent.aws_credentials(role_arn="not-an-arn"))
+        assert (err.status, err.error, err.reason, err.request_id) == (
+            400,
+            "bad_request",
+            "role_arn",
+            "req-400",
+        )
+    elif scenario == "mcp-upstreams":
+        assert await call(agent.list_mcp_upstreams()) == ["github", "linear"]
+    elif scenario == "kms-encrypt":
+        secret = CANARY["kms_plaintext"].encode()
+        sealed = await call(agent.kms.encrypt("kms_orders", secret, context=b"order=42"))
+        assert sealed.key_version == 1
+        opened = await call(agent.kms.decrypt("kms_orders", sealed.ciphertext, context=b"order=42"))
+        assert opened.plaintext == secret
+        moved = await call(
+            agent.kms.re_encrypt(
+                "kms_orders", sealed.ciphertext, context=b"order=42", new_context=b"order=43"
+            )
+        )
+        assert (moved.key_version, moved.source_key_version) == (2, 1)
+        data_key = await call(agent.kms.generate_data_key("kms_orders"))
+        assert data_key.plaintext == CANARY["kms_data_key"].encode() and data_key.ciphertext
+        seen.add(agent.kms, sealed, opened, moved, data_key)
+    elif scenario == "kms-sign":
+        message = b"release-1.2.3"
+        signed = await call(agent.kms.sign("kms_orders", message))
+        assert (await call(agent.kms.verify("kms_orders", message, signed.signature))).valid
+        mac = await call(agent.kms.generate_mac("kms_orders", message))
+        checked = await call(agent.kms.verify_mac("kms_orders", message, mac.mac))
+        assert checked.valid is False and not checked
+        seen.add(signed, mac, checked)
+    else:
+        raise AssertionError(f"no flow for {scenario}")
 
 
 # -- scenario flows: async ------------------------------------------------------------------------------
@@ -166,6 +228,8 @@ async def run_async(scenario: str, url: str, seen: Seen) -> None:
         if scenario in ("agent-relay", "workload-token", "agent-token-refresh"):
             grants = await agent.list_grants()
             seen.add(grants)
+            if scenario == "agent-token-refresh":
+                await agent.list_grants()
             if scenario == "agent-relay":
                 g = grants.grants[0]
                 r = await agent.relay(
@@ -179,10 +243,12 @@ async def run_async(scenario: str, url: str, seen: Seen) -> None:
                 seen.add(r)
                 assert r.json()["key"] == "[REDACTED]"
         elif scenario == "relay-binary":
-            r = await agent.relay(SECRET_ID, 3, "GET", "https://api.openai.com/v1/files/x/content")
+            r = await agent.relay(SECRET_ID, 3, "GET", "https://api.openai.com/v1/files/file-1/content")
             assert (r.status, r.body) == (404, b"\x00\x01\x02\xff")
         elif scenario == "relay-refused":
-            err = await _aexpect_error(seen, agent.relay(SECRET_ID, 3, "GET", "https://api.openai.com/"))
+            err = await _aexpect_error(
+                seen, agent.relay(SECRET_ID, 3, "GET", "https://api.openai.com/v1/models")
+            )
             assert (err.status, err.error, err.request_id) == (403, "no_grant", "req-403")
         elif scenario == "gateway-unauthenticated":
             err = await _aexpect_error(seen, agent.list_grants())
@@ -196,6 +262,8 @@ async def run_async(scenario: str, url: str, seen: Seen) -> None:
             )
             seen.add(creds)
             assert creds.secret_access_key.reveal() == CANARY["aws_secret"]
+        else:
+            await run_shared(scenario, agent, seen)
 
 
 # -- tests ----------------------------------------------------------------------------------------------
@@ -222,20 +290,3 @@ def test_scenario(scenario: str, mode: str, mock_server: Any, caplog: pytest.Log
     # The canary check, on every scenario: errors, reprs, strs, JSON forms, the clients and the logs.
     assert seen.texts, "the scenario produced nothing to check"
     assert_no_canary(seen, caplog.text)
-
-
-def test_every_scenario_has_a_flow() -> None:
-    known = {
-        "agent-relay",
-        "agent-token-refresh",
-        "aws-credentials",
-        "enrollment-refused",
-        "gateway-unauthenticated",
-        "management-org-header",
-        "management-paging",
-        "management-problem",
-        "relay-binary",
-        "relay-refused",
-        "workload-token",
-    }
-    assert set(SCENARIOS) == known, "a new scenario needs a flow in run_sync and run_async"

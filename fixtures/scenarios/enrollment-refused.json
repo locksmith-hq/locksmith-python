@@ -1,0 +1,29 @@
+{
+  "name": "enrollment-refused",
+  "description": "The control plane refuses the enrollment secret with a problem body. The SDK raises its error type with status 401 and the problem title, and no canary in any text.",
+  "steps": [
+    {
+      "name": "exchange",
+      "request": {
+        "method": "POST",
+        "path": "/v1/agent-tokens",
+        "json": {
+          "enrollment_secret": "lse_CANARY-enrollment-7f3a9c"
+        },
+        "absent_headers": [
+          "Authorization"
+        ]
+      },
+      "response": {
+        "status": 401,
+        "content_type": "application/problem+json",
+        "json": {
+          "type": "about:blank",
+          "title": "Unauthorized",
+          "status": 401,
+          "detail": "invalid enrollment secret"
+        }
+      }
+    }
+  ]
+}

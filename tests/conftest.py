@@ -1,4 +1,4 @@
-"""Shared fixtures: the scripted mock server from ../fixtures and the canary values."""
+"""Shared fixtures: the scripted mock server from fixtures/ and the canary values."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[1]
 FIXTURES = REPO / "fixtures"
 SCENARIOS = sorted(p.stem for p in (FIXTURES / "scenarios").glob("*.json"))
 CANARY: dict[str, str] = json.loads((FIXTURES / "canary.json").read_text())["values"]

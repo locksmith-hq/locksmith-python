@@ -21,7 +21,9 @@ dependencies = [
 ]
 
 [project.urls]
-Source = "https://github.com/locksmith-hq/locksmith-sdks"
+Source = "https://github.com/locksmith-hq/locksmith-python"
+Issues = "https://github.com/locksmith-hq/locksmith-python/issues"
+Changelog = "https://github.com/locksmith-hq/locksmith-python/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
@@ -34,10 +36,10 @@ requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/locksmith"]
+packages = ["src/locksmith_sdk"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/locksmith", "README.md", "LICENSE"]
+include = ["src/locksmith_sdk", "README.md", "CHANGELOG.md", "LICENSE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -46,11 +48,13 @@ addopts = "-p no:cacheprovider"
 [tool.ruff]
 line-length = 110
 target-version = "py310"
+# Shared with the other SDKs and synced, not ours to format.
+extend-exclude = ["spec", "fixtures"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "BLE"]
 
 [tool.ruff.lint.per-file-ignores]
 # Generated code: formatted by ruff, not linted.
-"src/locksmith/management/**" = ["ALL"]
-"src/locksmith/_gateway/**" = ["ALL"]
+"src/locksmith_sdk/management/**" = ["ALL"]
+"src/locksmith_sdk/_gateway/**" = ["ALL"]

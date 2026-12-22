@@ -1,0 +1,123 @@
+{
+  "name": "kms-encrypt",
+  "description": "An agent encrypts with a KMS key it has a grant on and never holds the key: encrypt, decrypt with the same context, re-encrypt under a new context, make a data key. The caller gives and gets bytes; the wire is base64. No plaintext or data key shows in the string form of a result.",
+  "steps": [
+    {
+      "name": "exchange",
+      "request": {
+        "method": "POST",
+        "path": "/v1/agent-tokens",
+        "json": {
+          "enrollment_secret": "lse_CANARY-enrollment-7f3a9c"
+        },
+        "absent_headers": [
+          "Authorization"
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "json": {
+          "access_token": "eyJ0.CANARY-agent-token-5b1e.sig",
+          "token_type": "Bearer",
+          "expires_in": 900,
+          "expires_at": "2099-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "encrypt",
+      "request": {
+        "method": "POST",
+        "path": "/v1/kms/keys/kms_orders/encrypt",
+        "headers": {
+          "Authorization": "Bearer eyJ0.CANARY-agent-token-5b1e.sig"
+        },
+        "json": {
+          "plaintext": "Q0FOQVJZLWttcy1wbGFpbnRleHQtNmIyZA==",
+          "context": "b3JkZXI9NDI="
+        }
+      },
+      "response": {
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "json": {
+          "ciphertext": "AXNlYWxlZC0x",
+          "key_version": 1
+        }
+      }
+    },
+    {
+      "name": "decrypt",
+      "request": {
+        "method": "POST",
+        "path": "/v1/kms/keys/kms_orders/decrypt",
+        "headers": {
+          "Authorization": "Bearer eyJ0.CANARY-agent-token-5b1e.sig"
+        },
+        "json": {
+          "ciphertext": "AXNlYWxlZC0x",
+          "context": "b3JkZXI9NDI="
+        }
+      },
+      "response": {
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "json": {
+          "plaintext": "Q0FOQVJZLWttcy1wbGFpbnRleHQtNmIyZA==",
+          "key_version": 1
+        }
+      }
+    },
+    {
+      "name": "re-encrypt",
+      "request": {
+        "method": "POST",
+        "path": "/v1/kms/keys/kms_orders/re_encrypt",
+        "headers": {
+          "Authorization": "Bearer eyJ0.CANARY-agent-token-5b1e.sig"
+        },
+        "json": {
+          "ciphertext": "AXNlYWxlZC0x",
+          "context": "b3JkZXI9NDI=",
+          "new_context": "b3JkZXI9NDM="
+        }
+      },
+      "response": {
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "json": {
+          "ciphertext": "AnNlYWxlZC0y",
+          "key_version": 2,
+          "source_key_version": 1
+        }
+      }
+    },
+    {
+      "name": "data-key",
+      "request": {
+        "method": "POST",
+        "path": "/v1/kms/keys/kms_orders/generate_data_key",
+        "headers": {
+          "Authorization": "Bearer eyJ0.CANARY-agent-token-5b1e.sig"
+        },
+        "json": {}
+      },
+      "response": {
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "json": {
+          "plaintext": "Q0FOQVJZLWttcy1kYXRhLWtleS0wZjhl",
+          "ciphertext": "AXNlYWxlZC1rZXk=",
+          "key_version": 2
+        }
+      }
+    }
+  ]
+}

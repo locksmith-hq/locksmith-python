@@ -1,0 +1,31 @@
+{
+  "source": "locksmith-hq/locksmith-sdks",
+  "commit": "8544411415fab53ec798bbcb6e766296eaaef18b",
+  "files": {
+    "fixtures/canary.json": "75bfb4d285858d1245cc294328d6dad7fe5e79927c5510d8758c44e9fe121b88",
+    "fixtures/mock_server.py": "42694743c3308ccde04b0a53a2a6cc15d7a1caa8de18b82673fae7b95d875ef8",
+    "fixtures/scenarios/agent-relay.json": "cc59f553021746e325399efd399dba86132eca09a240b5d31ed3ec70e3843389",
+    "fixtures/scenarios/agent-token-refresh.json": "686394961dd9609f9d23f47ccf49a6993b145cc9df01a9cfd33ce5adb58046b8",
+    "fixtures/scenarios/aws-credentials.json": "7531120828a48e919a7cda1382767ad5c4ae410783133c5fd038c26ad3c50c01",
+    "fixtures/scenarios/bad-request-reason.json": "7e91d4bc11b8111e05e986ae5b9091acbfe126eb8680a69578f8924b70e06121",
+    "fixtures/scenarios/enrollment-refused.json": "5548579281ee3bf34e0cd06b50f1b2ba1912df0323d3d0b24c85f529f621c6f8",
+    "fixtures/scenarios/gateway-unauthenticated.json": "902c2c9273a2cf7beae2a1a84875c282355a8d51ce50aa31d74fa5ece0f2acc3",
+    "fixtures/scenarios/kms-encrypt.json": "c0f4d8b1e04fdf48cadc44f2e0181cd07a97b55f84de9378a8e315fdb7275b15",
+    "fixtures/scenarios/kms-sign.json": "425dc6028617fe477535a2cbdb0212048c932e69f2aeb4962d6b32d96a54ad83",
+    "fixtures/scenarios/management-org-header.json": "c29922dd2fbce3788e9437d3a279d6ca9ca3e56a4f3b6d85b6c72ba2802f4d41",
+    "fixtures/scenarios/management-paging.json": "c3c669c85f681162a3b338927ef66f39c1a246042c3e59592ef9d7e73d10bacd",
+    "fixtures/scenarios/management-problem.json": "cdff6e36a30263d21999e6ed3c032c5f9912fba556232a7d64a6087fea698aea",
+    "fixtures/scenarios/mcp-upstreams.json": "5bd9520831560dbbea67bd83fcc8ef150f78b464d24e3d5492bd2cc882b0ce86",
+    "fixtures/scenarios/redirect-refused.json": "0abdbe6000b4ae3fbad797ec085b5585ac2f55c271b6c6682a84fea14faf933e",
+    "fixtures/scenarios/relay-binary.json": "226a132c0ce8e218dd80ee366ad8807af4fec9966fb10b08849d9d16bd24602b",
+    "fixtures/scenarios/relay-refused.json": "77d0234c1e21f44f98ed2f0661481313e0acc6412aa758d0ae1f0ab0db311a61",
+    "fixtures/scenarios/token-rejected.json": "af04651ff91a834cfcc5cfabc793a2595cea02a47a702e85930703e4e25770d8",
+    "fixtures/scenarios/workload-token.json": "abfdf1d6b3dccf49724f6c838e4ff285b0af4260822a1195bd1f5e411ed906c5",
+    "fixtures/validate.py": "dc2865b0cbd8543699856622cff07de168b7b94d5a09ebd5fb625a422ad73121",
+    "spec/SOURCE": "df8d9334b2e31613b9cab1814685032fbc1c36058bb423528c2f56c6b7963d3d",
+    "spec/control-plane.json": "c2bd3ca797fa4c5edb85fe74aeffd3655d76c1c905544262204b1f6a4793a381",
+    "spec/gateway.json": "f27c5d97d8f8257bc178a59ab10786617c4f299b29e6a36c295a1bbe7f038914",
+    "spec/sensitive.json": "6ff560cb140690b8281075b5bd77c334d988ac1cca890d91dad29ba1b79bcc40",
+    "spec/sync.py": "73107565575ca1c516f30986f39e23665e5a28966e389d3faf21836aa79a87a7"
+  }
+}

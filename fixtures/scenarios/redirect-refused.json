@@ -1,0 +1,26 @@
+{
+  "name": "redirect-refused",
+  "description": "The token exchange answers 307. Following it would post the enrollment secret to wherever it points, so the SDK raises its error with status 307 and calls nothing else.",
+  "steps": [
+    {
+      "name": "exchange",
+      "request": {
+        "method": "POST",
+        "path": "/v1/agent-tokens",
+        "json": {
+          "enrollment_secret": "lse_CANARY-enrollment-7f3a9c"
+        },
+        "absent_headers": [
+          "Authorization"
+        ]
+      },
+      "response": {
+        "status": 307,
+        "headers": {
+          "Location": "/elsewhere"
+        },
+        "json": {}
+      }
+    }
+  ]
+}

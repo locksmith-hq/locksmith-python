@@ -1,0 +1,59 @@
+{
+  "name": "relay-binary",
+  "description": "A non-UTF-8 upstream body comes back as body_base64; the SDK gives the caller the decoded bytes. The upstream status (404) is data, not an SDK error. A relay without headers or a body leaves those fields out.",
+  "steps": [
+    {
+      "name": "exchange",
+      "request": {
+        "method": "POST",
+        "path": "/v1/agent-tokens",
+        "json": {
+          "enrollment_secret": "lse_CANARY-enrollment-7f3a9c"
+        },
+        "absent_headers": [
+          "Authorization"
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "json": {
+          "access_token": "eyJ0.CANARY-agent-token-5b1e.sig",
+          "token_type": "Bearer",
+          "expires_in": 900,
+          "expires_at": "2099-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "relay",
+      "request": {
+        "method": "POST",
+        "path": "/v1/relay",
+        "headers": {
+          "Authorization": "Bearer eyJ0.CANARY-agent-token-5b1e.sig"
+        },
+        "json": {
+          "secret_id": "0190d8a4-0000-7000-8000-000000000001",
+          "version": 3,
+          "method": "GET",
+          "url": "https://api.openai.com/v1/files/file-1/content"
+        }
+      },
+      "response": {
+        "json": {
+          "status": 404,
+          "headers": [
+            [
+              "content-type",
+              "application/octet-stream"
+            ]
+          ],
+          "body_base64": "AAEC/w=="
+        }
+      }
+    }
+  ]
+}

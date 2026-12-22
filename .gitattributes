@@ -1,2 +1,4 @@
-src/locksmith/management/** linguist-generated=true
-src/locksmith/_gateway/** linguist-generated=true
+src/locksmith_sdk/management/** linguist-generated=true
+src/locksmith_sdk/_gateway/** linguist-generated=true
+spec/*.json linguist-generated=true
+uv.lock linguist-generated=true

@@ -1,0 +1,58 @@
+{
+  "name": "workload-token",
+  "description": "A CI job exchanges its OIDC token and a workload policy handle for an agent token, then lists grants.",
+  "steps": [
+    {
+      "name": "exchange",
+      "request": {
+        "method": "POST",
+        "path": "/v1/workload-tokens",
+        "json": {
+          "policy": "lsw_ci_deploy",
+          "token": "CANARY-oidc-token-9e4f"
+        },
+        "absent_headers": [
+          "Authorization"
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "json": {
+          "access_token": "eyJ0.CANARY-agent-token-5b1e.sig",
+          "token_type": "Bearer",
+          "expires_in": 900,
+          "expires_at": "2099-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "grants",
+      "request": {
+        "method": "GET",
+        "path": "/v1/grants",
+        "headers": {
+          "Authorization": "Bearer eyJ0.CANARY-agent-token-5b1e.sig"
+        }
+      },
+      "response": {
+        "json": {
+          "agent_id": "0190d8a4-0000-7000-8000-0000000000a1",
+          "grants": [
+            {
+              "secret_id": "0190d8a4-0000-7000-8000-000000000001",
+              "public_id": "sec_openai",
+              "secret_name": "OPENAI_API_KEY",
+              "mode": "relay",
+              "expires_at": null,
+              "allowed_origin": "https://api.openai.com",
+              "current_version": 3
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
