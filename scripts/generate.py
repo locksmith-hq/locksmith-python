@@ -130,6 +130,8 @@ def generate(spec: str, out: Path) -> None:
         run(
             [
                 "uvx",
+                "--python",
+                "3.13",
                 "--from",
                 GENERATOR,
                 "openapi-python-client",
