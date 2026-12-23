@@ -132,6 +132,7 @@ generator's output (Python 3.10 support and repr redaction).
 ```sh
 uv sync
 uv run pytest           # every fixtures/scenarios file, sync and async, plus the canary leak check
+uv run pytest --cov     # the same tests; fails under 85% of the code outside management/ and _gateway/ (generated)
 uv run ruff check . && uv run ruff format --check .
 ```
 
