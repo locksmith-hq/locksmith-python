@@ -29,6 +29,7 @@ Changelog = "https://github.com/locksmith-hq/locksmith-python/blob/main/CHANGELO
 dev = [
     "mypy==2.5.0",
     "pytest==9.2.0",
+    "pytest-cov==7.1.0",
     "ruff==0.17.7",
     "types-python-dateutil==2.9.0.20261218",
 ]
@@ -46,6 +47,17 @@ include = ["src/locksmith_sdk", "README.md", "CHANGELOG.md", "LICENSE"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-p no:cacheprovider"
+
+# `uv run pytest --cov` (CI) fails under this. Never lower it to make a change pass: write the test.
+[tool.coverage.run]
+source = ["locksmith_sdk"]
+branch = true
+# Generated code.
+omit = ["*/locksmith_sdk/management/*", "*/locksmith_sdk/_gateway/*"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
 
 [tool.ruff]
 line-length = 110
