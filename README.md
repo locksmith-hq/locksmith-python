@@ -96,7 +96,7 @@ with AgentClient(
   with `status`, `headers` (a list of pairs) and `body` (bytes, decoded from either form), plus `text()`,
   `json()` and `header(name)`.
 - **Errors.** A gateway refusal raises `LocksmithError` with `status`, `error` (a slug such as `no_grant`) and
-  `request_id` (and `reason` for `bad_request`); a refused exchange raises it with `status`, `title` and
+  `request_id` (and `detail` when the gateway explains it, `reason` for `bad_request`); a refused exchange raises it with `status`, `title` and
   `detail`. A failure with no response has status 0. No call is retried, no redirect is followed, and a call
   times out after 30 seconds unless you pass `timeout`.
 - **KMS.** `agent.kms` has `encrypt`, `decrypt`, `re_encrypt`, `generate_data_key`, `sign`, `verify`,

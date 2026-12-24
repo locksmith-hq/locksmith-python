@@ -11,6 +11,7 @@ First version in its own repository, moved from `locksmith-sdks` with its histor
 - `authenticate()` on both agent clients, to exchange the token up front.
 - Async token callables for `AsyncAgentClient` and the management client's `_async` calls.
 - `LocksmithError.reason`.
+- `LocksmithError.detail` and the error's text say why the gateway refused a call, when it explains it.
 
 ### Fixed
 
