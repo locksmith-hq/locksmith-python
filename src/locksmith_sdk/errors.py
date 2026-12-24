@@ -16,7 +16,8 @@ class LocksmithError(Exception):
 
     `status` is the HTTP status (0 when no response arrived). A control-plane problem (RFC 9457) fills
     `title`, `detail` and `type`; a gateway refusal fills `error` (a fixed slug such as `no_grant`),
-    `request_id` and, for `bad_request`, `reason`. No field ever holds a token or a secret.
+    `request_id`, `detail` when the gateway explains the refusal and, for `bad_request`, `reason`. No field
+    ever holds a token or a secret.
     """
 
     def __init__(
@@ -88,6 +89,8 @@ def from_response(status: int, content: bytes, secrets: list[Secret | None]) -> 
             error=_str_field(body, "error", secrets),
             request_id=_str_field(body, "request_id", secrets),
             reason=_str_field(body, "reason", secrets),
+            # The gateway calls its explanation `message`.
+            detail=_str_field(body, "message", secrets),
         )
     if isinstance(body, dict) and isinstance(body.get("title"), str):
         return LocksmithError(

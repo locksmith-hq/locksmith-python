@@ -384,6 +384,29 @@ def test_non_json_error_and_transport_error() -> None:
         assert_no_canary(seen, "")
 
 
+def test_a_gateway_refusal_says_why() -> None:
+    token = CANARY["agent_token"]
+    why = "this secret can only be used on https://api.example.com"
+
+    def refused(message: object) -> LocksmithError:
+        body = {"error": "no_grant", "message": message, "request_id": "r1"}
+        transport = httpx.MockTransport(lambda _: httpx.Response(403, json=body))
+        with (
+            AgentClient(gateway_url=GW, token=token, transport=transport) as c,
+            pytest.raises(LocksmithError) as info,
+        ):
+            c.list_grants()
+        return info.value
+
+    e = refused(why)
+    assert (e.error, e.detail, e.request_id) == ("no_grant", why, "r1")
+    assert str(e) == f"403 no_grant: {why} (request_id r1)"
+    assert refused({"not": "text"}).detail is None
+    # Even a gateway that echoed the token could not leak it through here.
+    echoed = refused(f"bad token {token}")
+    assert token not in f"{echoed} {echoed!r}"
+
+
 def test_errors_pickle_without_losing_fields() -> None:
     e = LocksmithError(403, error="no_grant", request_id="r1")
     e2 = pickle.loads(pickle.dumps(e))

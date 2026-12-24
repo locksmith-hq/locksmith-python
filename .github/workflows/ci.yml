@@ -28,9 +28,11 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
-        include:
-          - { os: macos-latest, python: "3.14" }
-          - { os: windows-latest, python: "3.14" }
+        # macOS only after a merge, weekly and by hand: GitHub has few macOS runners, and a pull request that waits too long
+        # for one gets its job cancelled, so `ci` fails with no test having run.
+        include: >-
+          ${{ fromJSON(github.event_name == 'pull_request' && '[{"os": "windows-latest", "python": "3.14"}]'
+          || '[{"os": "macos-latest", "python": "3.14"}, {"os": "windows-latest", "python": "3.14"}]') }}
     env:
       UV_PYTHON: ${{ matrix.python }}
     steps:
