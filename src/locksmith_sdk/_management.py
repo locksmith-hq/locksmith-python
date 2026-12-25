@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from collections.abc import AsyncIterator, Callable, Iterator
 from types import ModuleType
@@ -16,6 +17,7 @@ from .management.client import AuthenticatedClient
 from .management.types import UNSET
 
 ORG_HEADER = "X-Locksmith-Org"
+API_KEY_ENV = "LOCKSMITH_API_KEY"
 
 Endpoint = ModuleType | Callable[..., Any]
 
@@ -52,8 +54,9 @@ class Locksmith:
             for a in ls.paginate(list_agents, limit=50):
                 print(a.name)
 
-    `token` is the person's access token, or a callable that returns a fresh one (it is asked on every
-    request; the async methods also take an async callable).
+    `token` is an API key, a person's access token, or a callable that returns a fresh one (it is asked on
+    every request; the async methods also take an async callable). Left out, the API key in the
+    `LOCKSMITH_API_KEY` environment variable is used.
     `org` sends `X-Locksmith-Org` to act in a team workspace. `call` returns the parsed 2xx body
     and raises `LocksmithError` otherwise. `api` is the generated client, for calling `sync_detailed` and
     friends directly.
@@ -63,7 +66,7 @@ class Locksmith:
         self,
         base_url: str,
         *,
-        token: TokenSource,
+        token: TokenSource | None = None,
         org: str | None = None,
         timeout: float | httpx.Timeout = DEFAULT_TIMEOUT,
         transport: httpx.BaseTransport | None = None,
@@ -71,6 +74,10 @@ class Locksmith:
     ) -> None:
         if not base_url or "://" not in base_url:
             raise ValueError("base_url must be an absolute URL")
+        if token is None:
+            token = os.environ.get(API_KEY_ENV) or None
+            if token is None:
+                raise ValueError(f"token is missing: pass it, or set {API_KEY_ENV}")
         self._base_url = base_url.rstrip("/")
         self._org = org
         self._auth = BearerAuth(token)

@@ -12,6 +12,7 @@ First version in its own repository, moved from `locksmith-sdks` with its histor
 - Async token callables for `AsyncAgentClient` and the management client's `_async` calls.
 - `LocksmithError.reason`.
 - `LocksmithError.detail` and the error's text say why the gateway refused a call, when it explains it.
+- `Locksmith` signs in with an API key: pass it as `token`, or leave `token` out and set `LOCKSMITH_API_KEY`.
 
 ### Fixed
 
