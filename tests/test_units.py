@@ -306,6 +306,31 @@ def test_ids_stay_in_their_path_segment(bad: str) -> None:
             delete_agent.sync_detailed(bad, client=ls.api)
 
 
+def test_the_api_key_comes_from_the_environment_unless_a_token_is_given(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sent: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent.append(request.headers["authorization"])
+        return httpx.Response(200, json={"items": []})
+
+    transport = httpx.MockTransport(handler)
+    monkeypatch.setenv("LOCKSMITH_API_KEY", "lsuk_from-env")
+    with Locksmith(URL, transport=transport) as ls:
+        ls.call(list_agents)
+        assert "lsuk_" not in repr(ls)
+    with Locksmith(URL, token="person", transport=transport) as ls:
+        ls.call(list_agents)
+    assert sent == ["Bearer lsuk_from-env", "Bearer person"]
+    # An empty token given on purpose is a mistake, not a reason to sign in as someone else.
+    with pytest.raises(ValueError, match="token is empty"):
+        Locksmith(URL, token="")
+    monkeypatch.setenv("LOCKSMITH_API_KEY", "")
+    with pytest.raises(ValueError, match="LOCKSMITH_API_KEY"):
+        Locksmith(URL)
+
+
 def test_binary_answers_come_back_as_files() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, content=b"\x30\xff", headers={"content-type": "application/pkix-crl"})

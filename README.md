@@ -24,7 +24,7 @@ from locksmith_sdk import Locksmith, LocksmithError
 from locksmith_sdk.management.api.agents import create_agent, get_agent, list_agents
 from locksmith_sdk.management.models import NewAgent
 
-with Locksmith("https://locksmith.example.com", token=person_token, org="org_team") as ls:
+with Locksmith("https://locksmith.example.com", token=api_key, org="org_team") as ls:
     for agent in ls.paginate(list_agents, limit=50):  # follows `next` as `cursor` across pages
         print(agent.id, agent.name)
 
@@ -37,8 +37,10 @@ with Locksmith("https://locksmith.example.com", token=person_token, org="org_tea
         print(e.status, e.title, e.detail)  # 404 Not Found no such agent
 ```
 
-- `token` is the person's access token from the install's OIDC issuer, or a callable that returns a fresh one
-  (it is asked on every request; an async callable works with the `_async` calls).
+- `token` is an API key made in the console (`lsuk_...` for a user, `lssk_...` for a service account), a person's
+  access token from the install's OIDC issuer, or a callable that returns a fresh one (it is asked on every request;
+  an async callable works with the `_async` calls). Left out, the API key in `LOCKSMITH_API_KEY` is used.
+- An API key belongs to one workspace, so it needs no `org`.
 - `org` sends `X-Locksmith-Org` to act in a team workspace; leave it out for the personal one.
 - `ls.call(endpoint, **args)` takes any module under `locksmith_sdk.management.api` (or one of its functions) and
   returns the parsed 2xx body. A non-2xx raises `LocksmithError` with `status`, `title` and `detail` from the
