@@ -31,7 +31,11 @@ class AccountEvent:
         digest (str): This event's SHA-256 chain digest, lowercase hex.
         kind (str): Static event code: `auth.sign_in`, `auth.sign_out`, `auth.email_code.sent`,
             `auth.email_code.passed`,
-            `auth.email_code.failed`, `auth.email_code.switched`, `auth.identity_linked` or `auth.verify_failed`.
+            `auth.email_code.failed`, `auth.email_code.switched`, `auth.authenticator.added`,
+            `auth.authenticator.removed`, `auth.authenticator.passed`, `auth.authenticator.failed`,
+            `auth.recovery_code.used`,
+            `auth.device.added`, `auth.device.signed_out`, `auth.identity_linked`, `auth.verify_failed`,
+            `account.deletion_requested`, `account.deletion_cancelled`, `account.suspended` or `account.reinstated`.
         outcome (str): `ok`, or `denied` for a refused sign-in or a code that stopped working.
         seq (int): Position in the user's chain, starting at 1 with no gaps.
     """

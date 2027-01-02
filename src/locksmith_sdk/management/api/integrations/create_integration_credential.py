@@ -16,7 +16,6 @@ from ...types import Response
 
 def _get_kwargs(
     project_id: str,
-    environment_id: str,
     *,
     body: NewIntegrationCredential,
 ) -> dict[str, Any]:
@@ -24,7 +23,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "post",
-        "url": f"/v1/projects/{path_segment(project_id)}/environments/{path_segment(environment_id)}/integration-credentials",
+        "url": f"/v1/projects/{path_segment(project_id)}/integration-credentials",
     }
 
     _kwargs["json"] = body.to_dict()
@@ -92,20 +91,20 @@ def _build_response(
 
 def sync_detailed(
     project_id: str,
-    environment_id: str,
     *,
     client: AuthenticatedClient,
     body: NewIntegrationCredential,
 ) -> Response[IntegrationCredential | Problem]:
-    """Store a connection's token, sealed in the browser (those who manage the project)
+    """Store the token of a project's connection, sealed in the browser to the workspace's seal key (those
+    who manage the project)
 
     Args:
         project_id (str):
-        environment_id (str):
         body (NewIntegrationCredential): A token typed in the connect dialog, sealed in the
-            browser to the seal key of an environment of the project
-            (`GET .../seal-key`), as a secret's first version is: the A0-7 payload under a fresh data
-            key, and that key
+            browser to the workspace's own seal key
+            (`GET /v1/projects/{project_id}/integration-seal-key`, or `GET /v1/integrations/seal-key`
+            for owners and admins),
+            as a secret's first version is: the A0-7 payload under a fresh data key, and that key
             sealed with HPKE (X-Wing). The seal binds `credential_ref` as the secret and version 1.
             This API never sees the
             token.
@@ -120,7 +119,6 @@ def sync_detailed(
 
     kwargs = _get_kwargs(
         project_id=project_id,
-        environment_id=environment_id,
         body=body,
     )
 
@@ -133,20 +131,20 @@ def sync_detailed(
 
 def sync(
     project_id: str,
-    environment_id: str,
     *,
     client: AuthenticatedClient,
     body: NewIntegrationCredential,
 ) -> IntegrationCredential | Problem | None:
-    """Store a connection's token, sealed in the browser (those who manage the project)
+    """Store the token of a project's connection, sealed in the browser to the workspace's seal key (those
+    who manage the project)
 
     Args:
         project_id (str):
-        environment_id (str):
         body (NewIntegrationCredential): A token typed in the connect dialog, sealed in the
-            browser to the seal key of an environment of the project
-            (`GET .../seal-key`), as a secret's first version is: the A0-7 payload under a fresh data
-            key, and that key
+            browser to the workspace's own seal key
+            (`GET /v1/projects/{project_id}/integration-seal-key`, or `GET /v1/integrations/seal-key`
+            for owners and admins),
+            as a secret's first version is: the A0-7 payload under a fresh data key, and that key
             sealed with HPKE (X-Wing). The seal binds `credential_ref` as the secret and version 1.
             This API never sees the
             token.
@@ -161,7 +159,6 @@ def sync(
 
     return sync_detailed(
         project_id=project_id,
-        environment_id=environment_id,
         client=client,
         body=body,
     ).parsed
@@ -169,20 +166,20 @@ def sync(
 
 async def asyncio_detailed(
     project_id: str,
-    environment_id: str,
     *,
     client: AuthenticatedClient,
     body: NewIntegrationCredential,
 ) -> Response[IntegrationCredential | Problem]:
-    """Store a connection's token, sealed in the browser (those who manage the project)
+    """Store the token of a project's connection, sealed in the browser to the workspace's seal key (those
+    who manage the project)
 
     Args:
         project_id (str):
-        environment_id (str):
         body (NewIntegrationCredential): A token typed in the connect dialog, sealed in the
-            browser to the seal key of an environment of the project
-            (`GET .../seal-key`), as a secret's first version is: the A0-7 payload under a fresh data
-            key, and that key
+            browser to the workspace's own seal key
+            (`GET /v1/projects/{project_id}/integration-seal-key`, or `GET /v1/integrations/seal-key`
+            for owners and admins),
+            as a secret's first version is: the A0-7 payload under a fresh data key, and that key
             sealed with HPKE (X-Wing). The seal binds `credential_ref` as the secret and version 1.
             This API never sees the
             token.
@@ -197,7 +194,6 @@ async def asyncio_detailed(
 
     kwargs = _get_kwargs(
         project_id=project_id,
-        environment_id=environment_id,
         body=body,
     )
 
@@ -208,20 +204,20 @@ async def asyncio_detailed(
 
 async def asyncio(
     project_id: str,
-    environment_id: str,
     *,
     client: AuthenticatedClient,
     body: NewIntegrationCredential,
 ) -> IntegrationCredential | Problem | None:
-    """Store a connection's token, sealed in the browser (those who manage the project)
+    """Store the token of a project's connection, sealed in the browser to the workspace's seal key (those
+    who manage the project)
 
     Args:
         project_id (str):
-        environment_id (str):
         body (NewIntegrationCredential): A token typed in the connect dialog, sealed in the
-            browser to the seal key of an environment of the project
-            (`GET .../seal-key`), as a secret's first version is: the A0-7 payload under a fresh data
-            key, and that key
+            browser to the workspace's own seal key
+            (`GET /v1/projects/{project_id}/integration-seal-key`, or `GET /v1/integrations/seal-key`
+            for owners and admins),
+            as a secret's first version is: the A0-7 payload under a fresh data key, and that key
             sealed with HPKE (X-Wing). The seal binds `credential_ref` as the secret and version 1.
             This API never sees the
             token.
@@ -237,7 +233,6 @@ async def asyncio(
     return (
         await asyncio_detailed(
             project_id=project_id,
-            environment_id=environment_id,
             client=client,
             body=body,
         )

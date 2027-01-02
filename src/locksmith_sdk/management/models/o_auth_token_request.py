@@ -18,11 +18,14 @@ class OAuthTokenRequest:
     """The token request, sent as a form (RFC 6749) or as JSON (the gateway's proxy).
 
     Attributes:
-        grant_type (str): `authorization_code`, `refresh_token` or `urn:ietf:params:oauth:grant-type:jwt-bearer`
+        grant_type (str): `authorization_code`, `refresh_token`, `client_credentials` or `urn:ietf:params:oauth:grant-
+            type:jwt-bearer`
             (a workload authorization grant).
         assertion (None | str | Unset): The workload authorization grant (`typ: oauth-wag+jwt`), for the JWT bearer
             grant.
-        client_id (None | str | Unset):
+        client_id (None | str | Unset): With `client_credentials`: the agent's id (`agt_...`), here or in HTTP Basic.
+        client_secret (None | str | Unset): With `client_credentials`: the agent's enrollment secret, here or in HTTP
+            Basic.
         code (None | str | Unset):
         code_verifier (None | str | Unset):
         redirect_uri (None | str | Unset):
@@ -34,6 +37,7 @@ class OAuthTokenRequest:
     grant_type: str
     assertion: None | str | Unset = _attrs_field(default=UNSET, repr=False)
     client_id: None | str | Unset = UNSET
+    client_secret: None | str | Unset = _attrs_field(default=UNSET, repr=False)
     code: None | str | Unset = _attrs_field(default=UNSET, repr=False)
     code_verifier: None | str | Unset = _attrs_field(default=UNSET, repr=False)
     redirect_uri: None | str | Unset = UNSET
@@ -56,6 +60,12 @@ class OAuthTokenRequest:
             client_id = UNSET
         else:
             client_id = self.client_id
+
+        client_secret: None | str | Unset
+        if isinstance(self.client_secret, Unset):
+            client_secret = UNSET
+        else:
+            client_secret = self.client_secret
 
         code: None | str | Unset
         if isinstance(self.code, Unset):
@@ -104,6 +114,8 @@ class OAuthTokenRequest:
             field_dict["assertion"] = assertion
         if client_id is not UNSET:
             field_dict["client_id"] = client_id
+        if client_secret is not UNSET:
+            field_dict["client_secret"] = client_secret
         if code is not UNSET:
             field_dict["code"] = code
         if code_verifier is not UNSET:
@@ -141,6 +153,15 @@ class OAuthTokenRequest:
             return cast(None | str | Unset, data)
 
         client_id = _parse_client_id(d.pop("client_id", UNSET))
+
+        def _parse_client_secret(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        client_secret = _parse_client_secret(d.pop("client_secret", UNSET))
 
         def _parse_code(data: object) -> None | str | Unset:
             if data is None:
@@ -200,6 +221,7 @@ class OAuthTokenRequest:
             grant_type=grant_type,
             assertion=assertion,
             client_id=client_id,
+            client_secret=client_secret,
             code=code,
             code_verifier=code_verifier,
             redirect_uri=redirect_uri,

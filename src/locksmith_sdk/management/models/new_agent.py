@@ -25,12 +25,17 @@ class NewAgent:
         description (str | Unset):
         expires_at (datetime.datetime | None | Unset): Optional absolute end, in the future. After it the agent can
             never get a token again.
+        with_enrollment_secret (bool | Unset): `false` registers the agent with no enrollment secret, for one that signs
+            in another way (a CI or cloud
+            identity). `POST /v1/agents/{agent_id}/enrollment-secret` can still make one later. `allowed_cidrs` limits the
+            secret, so it cannot be set without one. The default is `true`.
     """
 
     name: str
     allowed_cidrs: list[str] | Unset = UNSET
     description: str | Unset = UNSET
     expires_at: datetime.datetime | None | Unset = UNSET
+    with_enrollment_secret: bool | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
         name = self.name
@@ -49,6 +54,8 @@ class NewAgent:
         else:
             expires_at = self.expires_at
 
+        with_enrollment_secret = self.with_enrollment_secret
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update(
@@ -62,6 +69,8 @@ class NewAgent:
             field_dict["description"] = description
         if expires_at is not UNSET:
             field_dict["expires_at"] = expires_at
+        if with_enrollment_secret is not UNSET:
+            field_dict["with_enrollment_secret"] = with_enrollment_secret
 
         return field_dict
 
@@ -91,11 +100,14 @@ class NewAgent:
 
         expires_at = _parse_expires_at(d.pop("expires_at", UNSET))
 
+        with_enrollment_secret = d.pop("with_enrollment_secret", UNSET)
+
         new_agent = cls(
             name=name,
             allowed_cidrs=allowed_cidrs,
             description=description,
             expires_at=expires_at,
+            with_enrollment_secret=with_enrollment_secret,
         )
 
         return new_agent

@@ -14,23 +14,18 @@ T = TypeVar("T", bound="NewOAuthFlow")
 class NewOAuthFlow:
     """
     Attributes:
-        environment_id (str): The environment of the project whose seal key the token set is sealed to.
         provider (str): A provider with an OAuth sign-in (`GET /v1/integrations/oauth-apps`).
     """
 
-    environment_id: str
     provider: str
 
     def to_dict(self) -> dict[str, Any]:
-        environment_id = self.environment_id
-
         provider = self.provider
 
         field_dict: dict[str, Any] = {}
 
         field_dict.update(
             {
-                "environment_id": environment_id,
                 "provider": provider,
             }
         )
@@ -40,12 +35,9 @@ class NewOAuthFlow:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        environment_id = d.pop("environment_id")
-
         provider = d.pop("provider")
 
         new_o_auth_flow = cls(
-            environment_id=environment_id,
             provider=provider,
         )
 

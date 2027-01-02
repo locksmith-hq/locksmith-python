@@ -11,7 +11,6 @@ from typing_extensions import Self
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
-    from ..models.new_connection_check_scope import NewConnectionCheckScope
     from ..models.new_connection_config import NewConnectionConfig
     from ..models.new_connection_credentials import NewConnectionCredentials
 
@@ -24,34 +23,31 @@ class NewConnection:
     """
     Attributes:
         auth_method (str): One of the provider's sign-in methods.
-        name (str): 1 to 100 characters, unique in the project.
-        project_id (str):
+        name (str): 1 to 100 characters, unique in the project, or among the connections with no project.
         provider (str): A provider id from `GET /v1/integrations/providers`.
-        all_projects (bool | None | Unset): Whether every project of the workspace may use it. Without it: yes when a
-            workspace owner or admin connects,
-            otherwise only `project_id`. Only owners and admins may set it.
-        check_scope (NewConnectionCheckScope | Unset): Where the check signs in when the provider checks on a target (a
-            repository-scoped token): the first sync's
-            scope fields named by the provider's `check_scope`. Ignored by providers that check the sign-in alone.
+        all_projects (bool | None | Unset): Whether every project of the workspace may use it, in any environment.
+            Without it: yes for a connection with no
+            project, otherwise only `project_id`. Only owners and admins may set it.
         config (NewConnectionConfig | Unset):
         credentials (NewConnectionCredentials | Unset):
+        project_id (None | str | Unset): The project it belongs to. Without it the connection belongs to the workspace
+            and needs no project at all: only
+            owners and admins make one, and it signs in with a token or sign-in sealed for the workspace
+            (`/v1/integrations/credentials`, `/v1/integrations/oauth-flows`), never with a project's secret.
     """
 
     auth_method: str
     name: str
-    project_id: str
     provider: str
     all_projects: bool | None | Unset = UNSET
-    check_scope: NewConnectionCheckScope | Unset = UNSET
     config: NewConnectionConfig | Unset = UNSET
     credentials: NewConnectionCredentials | Unset = _attrs_field(default=UNSET, repr=False)
+    project_id: None | str | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
         auth_method = self.auth_method
 
         name = self.name
-
-        project_id = self.project_id
 
         provider = self.provider
 
@@ -61,10 +57,6 @@ class NewConnection:
         else:
             all_projects = self.all_projects
 
-        check_scope: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.check_scope, Unset):
-            check_scope = self.check_scope.to_dict()
-
         config: dict[str, Any] | Unset = UNSET
         if not isinstance(self.config, Unset):
             config = self.config.to_dict()
@@ -73,30 +65,34 @@ class NewConnection:
         if not isinstance(self.credentials, Unset):
             credentials = self.credentials.to_dict()
 
+        project_id: None | str | Unset
+        if isinstance(self.project_id, Unset):
+            project_id = UNSET
+        else:
+            project_id = self.project_id
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update(
             {
                 "auth_method": auth_method,
                 "name": name,
-                "project_id": project_id,
                 "provider": provider,
             }
         )
         if all_projects is not UNSET:
             field_dict["all_projects"] = all_projects
-        if check_scope is not UNSET:
-            field_dict["check_scope"] = check_scope
         if config is not UNSET:
             field_dict["config"] = config
         if credentials is not UNSET:
             field_dict["credentials"] = credentials
+        if project_id is not UNSET:
+            field_dict["project_id"] = project_id
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
-        from ..models.new_connection_check_scope import NewConnectionCheckScope
         from ..models.new_connection_config import NewConnectionConfig
         from ..models.new_connection_credentials import NewConnectionCredentials
 
@@ -104,8 +100,6 @@ class NewConnection:
         auth_method = d.pop("auth_method")
 
         name = d.pop("name")
-
-        project_id = d.pop("project_id")
 
         provider = d.pop("provider")
 
@@ -117,13 +111,6 @@ class NewConnection:
             return cast(bool | None | Unset, data)
 
         all_projects = _parse_all_projects(d.pop("all_projects", UNSET))
-
-        _check_scope = d.pop("check_scope", UNSET)
-        check_scope: NewConnectionCheckScope | Unset
-        if isinstance(_check_scope, Unset):
-            check_scope = UNSET
-        else:
-            check_scope = NewConnectionCheckScope.from_dict(_check_scope)
 
         _config = d.pop("config", UNSET)
         config: NewConnectionConfig | Unset
@@ -139,15 +126,23 @@ class NewConnection:
         else:
             credentials = NewConnectionCredentials.from_dict(_credentials)
 
+        def _parse_project_id(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        project_id = _parse_project_id(d.pop("project_id", UNSET))
+
         new_connection = cls(
             auth_method=auth_method,
             name=name,
-            project_id=project_id,
             provider=provider,
             all_projects=all_projects,
-            check_scope=check_scope,
             config=config,
             credentials=credentials,
+            project_id=project_id,
         )
 
         return new_connection

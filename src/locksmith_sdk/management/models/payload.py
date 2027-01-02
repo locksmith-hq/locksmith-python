@@ -33,8 +33,9 @@ class Payload:
             host (None | str | Unset): The upstream host a gateway event names, when the gateway recorded one.
             object_name (None | str | Unset): What it acted on, by name (an agent's name), or null when the org itself was
                 the target.
-            reason (None | str | Unset): Why the gateway refused a request: the ledger's outcome code (`no_grant`, `denied`,
-                `denied_address`).
+            reason (None | str | Unset): Why the gateway refused a request: what refused it (`rate_limited`,
+                `approval_required`), else the ledger's
+                outcome code (`no_grant`, `denied`, `denied_address`).
             secret_name (None | str | Unset): The secret a gateway event was about, by name (`production / STRIPE_KEY`).
             stops (list[str] | None | Unset): What a hold stops: `changes`, `agents`, `relay`.
     """

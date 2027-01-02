@@ -11,13 +11,16 @@ from ._secret import Secret, scrub
 DEFAULT_TIMEOUT = 30.0
 
 
+_FIELDS = ("error", "reason", "title", "detail", "request_id", "approval_id", "approval_url")
+
+
 class LocksmithError(Exception):
     """A call to Locksmith failed.
 
     `status` is the HTTP status (0 when no response arrived). A control-plane problem (RFC 9457) fills
     `title`, `detail` and `type`; a gateway refusal fills `error` (a fixed slug such as `no_grant`),
-    `request_id`, `detail` when the gateway explains the refusal and, for `bad_request`, `reason`. No field
-    ever holds a token or a secret.
+    `request_id`, `detail` when the gateway explains the refusal `reason` for `bad_request`, and `approval_id`
+    and `approval_url` for `approval_required`. No field ever holds a token or a secret.
     """
 
     def __init__(
@@ -30,6 +33,8 @@ class LocksmithError(Exception):
         error: str | None = None,
         request_id: str | None = None,
         reason: str | None = None,
+        approval_id: str | None = None,
+        approval_url: str | None = None,
     ) -> None:
         self.status = status
         self.title = title
@@ -38,6 +43,8 @@ class LocksmithError(Exception):
         self.error = error
         self.request_id = request_id
         self.reason = reason
+        self.approval_id = approval_id
+        self.approval_url = approval_url
         super().__init__(self._message())
 
     def _message(self) -> str:
@@ -58,12 +65,13 @@ class LocksmithError(Exception):
         return text
 
     def __repr__(self) -> str:
-        fields = ("status", "error", "reason", "title", "detail", "request_id")
-        shown = ", ".join(f"{f}={getattr(self, f)!r}" for f in fields if getattr(self, f) not in (None, ""))
+        shown = ", ".join(
+            f"{f}={getattr(self, f)!r}" for f in ("status", *_FIELDS) if getattr(self, f) not in (None, "")
+        )
         return f"LocksmithError({shown})"
 
     def __reduce__(self) -> tuple[Any, ...]:
-        kwargs = {k: getattr(self, k) for k in ("title", "detail", "type", "error", "request_id", "reason")}
+        kwargs = {k: getattr(self, k) for k in ("type", *_FIELDS)}
         return (_rebuild, (self.status, kwargs))
 
 
@@ -89,6 +97,8 @@ def from_response(status: int, content: bytes, secrets: list[Secret | None]) -> 
             error=_str_field(body, "error", secrets),
             request_id=_str_field(body, "request_id", secrets),
             reason=_str_field(body, "reason", secrets),
+            approval_id=_str_field(body, "approval_id", secrets),
+            approval_url=_str_field(body, "approval_url", secrets),
             # The gateway calls its explanation `message`.
             detail=_str_field(body, "message", secrets),
         )

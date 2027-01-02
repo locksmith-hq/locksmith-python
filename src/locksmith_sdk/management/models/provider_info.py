@@ -27,9 +27,6 @@ class ProviderInfo:
         available (bool): The gateway can run syncs for it today.
         capabilities (ProviderCapabilities):
         category (str): `cloud`, `ci`, `hosting`, `vault`, `database`, `platform` or `other`.
-        check_scope (list[str]): The scope fields the connection check needs (a repository-scoped token is checked on
-            its repository): a new
-            connection gives them in `check_scope`. Empty when the sign-in is checked alone.
         config (list[ProviderField]): Settings of a connection that are not secret (an instance URL, a region).
         id (str): The provider's id (`github`, `vercel`, ...).
         name (str):
@@ -43,7 +40,6 @@ class ProviderInfo:
     available: bool
     capabilities: ProviderCapabilities
     category: str
-    check_scope: list[str]
     config: list[ProviderField]
     id: str
     name: str
@@ -63,8 +59,6 @@ class ProviderInfo:
         capabilities = self.capabilities.to_dict()
 
         category = self.category
-
-        check_scope = self.check_scope
 
         config = []
         for config_item_data in self.config:
@@ -96,7 +90,6 @@ class ProviderInfo:
                 "available": available,
                 "capabilities": capabilities,
                 "category": category,
-                "check_scope": check_scope,
                 "config": config,
                 "id": id,
                 "name": name,
@@ -128,8 +121,6 @@ class ProviderInfo:
         capabilities = ProviderCapabilities.from_dict(d.pop("capabilities"))
 
         category = d.pop("category")
-
-        check_scope = cast(list[str], d.pop("check_scope"))
 
         config = []
         _config = d.pop("config")
@@ -165,7 +156,6 @@ class ProviderInfo:
             available=available,
             capabilities=capabilities,
             category=category,
-            check_scope=check_scope,
             config=config,
             id=id,
             name=name,

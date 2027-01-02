@@ -4,9 +4,12 @@ from enum import Enum
 
 class GatewayBindingKind(str, Enum):
     AWS = "aws"
+    GCP = "gcp"
     GIT = "git"
     HTTP = "http"
     MCP = "mcp"
+    PG = "pg"
+    SSH = "ssh"
 
     def __str__(self) -> str:
         return str(self.value)

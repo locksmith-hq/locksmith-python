@@ -8,6 +8,7 @@
     "oidc_token": "CANARY-oidc-token-9e4f",
     "aws_secret": "CANARY-aws-secret-1a6b",
     "aws_session": "CANARY-aws-session-3c7d",
+    "gcp_token": "CANARY-gcp-token-4e5a",
     "kms_plaintext": "CANARY-kms-plaintext-6b2d",
     "kms_plaintext_base64": "Q0FOQVJZLWttcy1wbGFpbnRleHQtNmIyZA==",
     "kms_data_key": "CANARY-kms-data-key-0f8e",

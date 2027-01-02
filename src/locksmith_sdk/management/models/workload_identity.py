@@ -28,7 +28,7 @@ class WorkloadIdentity:
         Attributes:
             access (list[PlatformAccess]): `wag` only: what every new agent of the platform starts with. Empty for the other
                 kinds.
-            audience (str):
+            audience (str): The `aud` the external token must carry. For `wag`, the issuer URL to give the platform.
             conditions (list[ConditionView]):
             created_at (datetime.datetime):
             handle (str): `lsw_...`: names the org and this policy. Not a secret.

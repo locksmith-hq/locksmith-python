@@ -63,6 +63,24 @@
       }
     },
     "schemas": {
+      "ApprovalStatus": {
+        "properties": {
+          "status": {
+            "description": "`expired` also when the approval was used",
+            "enum": [
+              "waiting",
+              "approved",
+              "denied",
+              "expired"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
       "AwsCredentials": {
         "properties": {
           "AccessKeyId": {
@@ -122,8 +140,20 @@
       },
       "Error": {
         "properties": {
+          "approval_id": {
+            "description": "For `approval_required` and `approval_denied`: the approval a person decides",
+            "type": "string"
+          },
+          "approval_url": {
+            "description": "For `approval_required`: the console page where a person decides, when the gateway knows it",
+            "type": "string"
+          },
           "error": {
             "description": "A fixed slug, such as `no_grant` or `unauthenticated`",
+            "type": "string"
+          },
+          "message": {
+            "description": "What was refused and what to do next, in words",
             "type": "string"
           },
           "reason": {
@@ -140,10 +170,62 @@
         ],
         "type": "object"
       },
+      "GcpCredentials": {
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expires_in": {
+            "description": "Seconds until expires_at",
+            "type": "integer"
+          },
+          "service_account": {
+            "description": "The service account the token acts as",
+            "type": "string"
+          },
+          "token_type": {
+            "const": "Bearer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "token_type",
+          "expires_in",
+          "expires_at",
+          "service_account"
+        ],
+        "type": "object"
+      },
+      "GcpCredentialsRequest": {
+        "properties": {
+          "duration_secs": {
+            "description": "Requested lifetime; default 900, at most 3600; a grant that allows less gets less",
+            "minimum": 900,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "secret_id": {
+            "description": "The binding's cloud role; needed when the agent can use more than one",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "Grant": {
         "properties": {
           "allowed_origin": {
-            "description": "The origin this gateway sends the secret to; null when this gateway has no binding for it",
+            "description": "The origin this gateway sends the secret to (https://*.amazonaws.com for calls it signs for AWS, https://*.googleapis.com for Google Cloud, ssh://user@host:port for an SSH key, postgresql://user@host:port/database for the login of a database); null when this gateway has no binding for it",
             "type": [
               "string",
               "null"
@@ -153,6 +235,10 @@
             "description": "The secret's newest version, when known",
             "minimum": 0,
             "type": "integer"
+          },
+          "database": {
+            "description": "For the login of a database: the name the Postgres listener and the MCP tool query_database know it by",
+            "type": "string"
           },
           "environment": {
             "description": "The name of the secret's environment",
@@ -403,6 +489,123 @@
         ],
         "type": "object"
       },
+      "SshServer": {
+        "properties": {
+          "environment": {
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "host_key": {
+            "description": "The server's own public key",
+            "type": "string"
+          },
+          "name": {
+            "description": "The key's name",
+            "type": "string"
+          },
+          "port": {
+            "maximum": 65535,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "project": {
+            "type": "string"
+          },
+          "public_id": {
+            "description": "The key's public id (`sec_...`)",
+            "type": "string"
+          },
+          "public_key": {
+            "description": "The public half of the key",
+            "type": "string"
+          },
+          "secret_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "user": {
+            "description": "The one user the key logs in as",
+            "type": "string"
+          }
+        },
+        "required": [
+          "secret_id",
+          "name",
+          "host",
+          "port",
+          "user",
+          "host_key",
+          "public_key"
+        ],
+        "type": "object"
+      },
+      "SshServerList": {
+        "properties": {
+          "servers": {
+            "items": {
+              "$ref": "#/components/schemas/SshServer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "servers"
+        ],
+        "type": "object"
+      },
+      "SshSignRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "contentEncoding": "base64",
+            "description": "The login to sign (RFC 4252, section 7)",
+            "type": "string"
+          },
+          "host_key": {
+            "contentEncoding": "base64",
+            "description": "The key of the server that was reached",
+            "type": "string"
+          },
+          "host_signature": {
+            "contentEncoding": "base64",
+            "description": "The server's signature over the session, as OpenSSH's session-bind@openssh.com gives it",
+            "type": "string"
+          },
+          "secret_id": {
+            "description": "The server's key",
+            "format": "uuid",
+            "type": "string"
+          },
+          "session_id": {
+            "contentEncoding": "base64",
+            "description": "The session of the connection",
+            "type": "string"
+          }
+        },
+        "required": [
+          "secret_id",
+          "host_key",
+          "session_id",
+          "host_signature",
+          "data"
+        ],
+        "type": "object"
+      },
+      "SshSignature": {
+        "properties": {
+          "signature": {
+            "contentEncoding": "base64",
+            "description": "The signature in SSH's form",
+            "type": "string"
+          }
+        },
+        "required": [
+          "signature"
+        ],
+        "type": "object"
+      },
       "UpstreamList": {
         "properties": {
           "upstreams": {
@@ -468,6 +671,68 @@
         ]
       }
     },
+    "/v1/approvals/{approval_id}": {
+      "get": {
+        "operationId": "approval_status",
+        "parameters": [
+          {
+            "description": "The `approval_id` of an `approval_required` refusal",
+            "in": "path",
+            "name": "approval_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Seconds to wait for a person's answer; more than 50 waits 50",
+            "in": "query",
+            "name": "wait",
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalStatus"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "502": {
+            "$ref": "#/components/responses/Upstream"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "agent_token": []
+          }
+        ],
+        "summary": "Whether a person has decided a call of the calling agent that waits for approval; can wait for the answer",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
     "/v1/aws/credentials": {
       "post": {
         "operationId": "create_aws_credentials",
@@ -514,6 +779,57 @@
           }
         ],
         "summary": "Short-lived AWS credentials from STS for a bound role, in the AWS CLI credential_process format",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/v1/gcp/credentials": {
+      "post": {
+        "operationId": "create_gcp_credentials",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GcpCredentialsRequest"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GcpCredentials"
+                }
+              }
+            },
+            "description": "The token (sensitive: short-lived, keep it in memory)"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "502": {
+            "$ref": "#/components/responses/Upstream"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "agent_token": []
+          }
+        ],
+        "summary": "A short-lived Google Cloud access token of a bound service account",
         "tags": [
           "agent"
         ]
@@ -741,7 +1057,96 @@
             "agent_token": []
           }
         ],
-        "summary": "Send one HTTP request with a granted secret injected by the gateway; the response comes back redacted",
+        "summary": "Send one HTTP request with a granted secret injected by the gateway, or signed in by it to AWS or Google Cloud; the response comes back redacted",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/v1/ssh/servers": {
+      "get": {
+        "operationId": "list_ssh_servers",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SshServerList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "502": {
+            "$ref": "#/components/responses/Upstream"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "agent_token": []
+          }
+        ],
+        "summary": "The SSH servers the calling agent may log in to",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/v1/ssh/sign": {
+      "post": {
+        "operationId": "sign_ssh_login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SshSignRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SshSignature"
+                }
+              }
+            },
+            "description": "The signature, for this login only"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "502": {
+            "$ref": "#/components/responses/Upstream"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "agent_token": []
+          }
+        ],
+        "summary": "Sign one login to an SSH server with a key the agent never holds",
         "tags": [
           "agent"
         ]

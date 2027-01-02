@@ -15,7 +15,7 @@ T = TypeVar("T", bound="PayloadActor")
 
 @_attrs_define
 class PayloadActor:
-    """Who acted: a person (their email), an agent (its name) or Locksmith itself.
+    """Who acted: a person (their email), an agent or a service account (its name) or Locksmith itself.
 
     Attributes:
         id (str):

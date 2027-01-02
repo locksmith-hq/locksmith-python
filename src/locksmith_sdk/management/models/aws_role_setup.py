@@ -20,7 +20,7 @@ class AwsRoleSetup:
     Attributes:
         available (bool): Whether this install's gateway can assume a role: without a principal the role sign-in is not
             offered.
-        external_id (str): The external id the role requires: this workspace's public id.
+        external_id (str): The external id the role requires: this workspace's public id, or a cloud role's own.
         template (str): The CloudFormation template (YAML) that makes the role.
         principal (None | str | Unset): The AWS identity the role trusts (an IAM role or user ARN, or an account id).
         template_url (None | str | Unset): The template's published URL, for the AWS console's quick-create page.

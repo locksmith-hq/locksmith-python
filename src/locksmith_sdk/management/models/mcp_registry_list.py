@@ -22,12 +22,16 @@ class McpRegistryList:
     """
     Attributes:
         items (list[McpRegistryServer]):
-        mirrored_at (datetime.datetime | None): When the mirror last read the registry; `null` before its first run or
-            when it is off.
+        mirrored_at (datetime.datetime | None): When the mirror this page came from last read the registry; `null` for a
+            page read live.
+        next_cursor (None | str): Pass it as `cursor` for the next page; `null` on the last one. A page may hold fewer
+            servers than `limit`, or
+            none, and still have a next one.
     """
 
     items: list[McpRegistryServer]
     mirrored_at: datetime.datetime | None
+    next_cursor: None | str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -42,12 +46,16 @@ class McpRegistryList:
         else:
             mirrored_at = self.mirrored_at
 
+        next_cursor: None | str
+        next_cursor = self.next_cursor
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
                 "items": items,
                 "mirrored_at": mirrored_at,
+                "next_cursor": next_cursor,
             }
         )
 
@@ -80,9 +88,17 @@ class McpRegistryList:
 
         mirrored_at = _parse_mirrored_at(d.pop("mirrored_at"))
 
+        def _parse_next_cursor(data: object) -> None | str:
+            if data is None:
+                return data
+            return cast(None | str, data)
+
+        next_cursor = _parse_next_cursor(d.pop("next_cursor"))
+
         mcp_registry_list = cls(
             items=items,
             mirrored_at=mirrored_at,
+            next_cursor=next_cursor,
         )
 
         mcp_registry_list.additional_properties = d

@@ -22,7 +22,8 @@ class OAuthMetadata:
             authorization_endpoint (str):
             authorization_response_iss_parameter_supported (bool):
             code_challenge_methods_supported (list[str]):
-            grant_types_supported (list[str]): `authorization_code`, `refresh_token`, and the JWT bearer grant when workload
+            grant_types_supported (list[str]): `authorization_code`, `refresh_token`, `client_credentials`, and the JWT
+                bearer grant when workload
                 authorization grants are accepted.
             id_token_signing_alg_values_supported (list[str]):
             issuer (str):
@@ -33,7 +34,8 @@ class OAuthMetadata:
             scopes_supported (list[str]):
             subject_types_supported (list[str]):
             token_endpoint (str):
-            token_endpoint_auth_methods_supported (list[str]):
+            token_endpoint_auth_methods_supported (list[str]): `none` for a client that signs a user in; the other two for
+                `client_credentials`.
             authorization_grant_profiles_supported (list[str] | Unset): `urn:ietf:params:oauth:grant-profile:wag` when
                 workload authorization grants are accepted.
     """

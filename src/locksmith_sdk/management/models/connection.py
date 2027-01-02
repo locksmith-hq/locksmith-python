@@ -32,11 +32,10 @@ class Connection:
         credentials (ConnectionCredentials): Sign-in fields: secrets by id, plain values for fields that are not secret.
         id (str):
         name (str):
-        project_id (str):
         provider (str):
         shared_with (list[str]): The other projects whose syncs may use it (its home is `project_id`). Only the home
             project's managers change
-            or remove the connection.
+            or remove the connection; with no home, workspace owners and admins do.
         status (str): Whether the gateway can still sign in with it: `ok`, `failing` (see `status_reason`) or
             `unchecked`. Example: ok.
         syncs (int): How many syncs use it, in every project it is shared with.
@@ -44,6 +43,8 @@ class Connection:
         checked_at (datetime.datetime | None | Unset): When the gateway last signed in with its current settings. Unset
             for a connection saved before connections
             were checked.
+        project_id (None | str | Unset): The project it belongs to; `null` for a connection of the workspace, which
+            owners and admins manage.
         status_at (datetime.datetime | None | Unset): When the status was last learned.
         status_message (None | str | Unset): What to fix, in words, when it is failing.
         status_reason (None | str | Unset): Why it is failing, as a fixed code (`auth`, `decrypt`, `not_found`...).
@@ -56,13 +57,13 @@ class Connection:
     credentials: ConnectionCredentials = _attrs_field(repr=False)
     id: str
     name: str
-    project_id: str
     provider: str
     shared_with: list[str]
     status: str
     syncs: int
     updated_at: datetime.datetime
     checked_at: datetime.datetime | None | Unset = UNSET
+    project_id: None | str | Unset = UNSET
     status_at: datetime.datetime | None | Unset = UNSET
     status_message: None | str | Unset = UNSET
     status_reason: None | str | Unset = UNSET
@@ -83,8 +84,6 @@ class Connection:
 
         name = self.name
 
-        project_id = self.project_id
-
         provider = self.provider
 
         shared_with = self.shared_with
@@ -102,6 +101,12 @@ class Connection:
             checked_at = self.checked_at.isoformat()
         else:
             checked_at = self.checked_at
+
+        project_id: None | str | Unset
+        if isinstance(self.project_id, Unset):
+            project_id = UNSET
+        else:
+            project_id = self.project_id
 
         status_at: None | str | Unset
         if isinstance(self.status_at, Unset):
@@ -134,7 +139,6 @@ class Connection:
                 "credentials": credentials,
                 "id": id,
                 "name": name,
-                "project_id": project_id,
                 "provider": provider,
                 "shared_with": shared_with,
                 "status": status,
@@ -144,6 +148,8 @@ class Connection:
         )
         if checked_at is not UNSET:
             field_dict["checked_at"] = checked_at
+        if project_id is not UNSET:
+            field_dict["project_id"] = project_id
         if status_at is not UNSET:
             field_dict["status_at"] = status_at
         if status_message is not UNSET:
@@ -173,8 +179,6 @@ class Connection:
 
         name = d.pop("name")
 
-        project_id = d.pop("project_id")
-
         provider = d.pop("provider")
 
         shared_with = cast(list[str], d.pop("shared_with"))
@@ -201,6 +205,15 @@ class Connection:
             return cast(datetime.datetime | None | Unset, data)
 
         checked_at = _parse_checked_at(d.pop("checked_at", UNSET))
+
+        def _parse_project_id(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        project_id = _parse_project_id(d.pop("project_id", UNSET))
 
         def _parse_status_at(data: object) -> datetime.datetime | None | Unset:
             if data is None:
@@ -245,13 +258,13 @@ class Connection:
             credentials=credentials,
             id=id,
             name=name,
-            project_id=project_id,
             provider=provider,
             shared_with=shared_with,
             status=status,
             syncs=syncs,
             updated_at=updated_at,
             checked_at=checked_at,
+            project_id=project_id,
             status_at=status_at,
             status_message=status_message,
             status_reason=status_reason,

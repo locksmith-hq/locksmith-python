@@ -16,30 +16,58 @@ class Usage:
     """How many the workspace has now, for the limits the API counts.
 
     Attributes:
+        active_certificates (int): Certificates that are neither revoked nor past their end.
         agents (int):
+        certificate_authorities (int): Certificate authorities that are not disabled.
         kms_keys (int): KMS keys, except those whose deletion date has passed.
         kms_operations_this_month (int): Successful KMS operations this calendar month (UTC).
+        mcp_servers (int): Connected MCP servers.
         projects (int):
+        scan_repositories (int): Repositories scanned for secrets.
+        service_accounts (int):
+        share_links (int): Share links that still open.
+        syncs (int): Syncs of an environment to another system.
         users (int): Members, and invites still open.
         workload_identities (int):
     """
 
+    active_certificates: int
     agents: int
+    certificate_authorities: int
     kms_keys: int
     kms_operations_this_month: int
+    mcp_servers: int
     projects: int
+    scan_repositories: int
+    service_accounts: int
+    share_links: int
+    syncs: int
     users: int
     workload_identities: int
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        active_certificates = self.active_certificates
+
         agents = self.agents
+
+        certificate_authorities = self.certificate_authorities
 
         kms_keys = self.kms_keys
 
         kms_operations_this_month = self.kms_operations_this_month
 
+        mcp_servers = self.mcp_servers
+
         projects = self.projects
+
+        scan_repositories = self.scan_repositories
+
+        service_accounts = self.service_accounts
+
+        share_links = self.share_links
+
+        syncs = self.syncs
 
         users = self.users
 
@@ -49,10 +77,17 @@ class Usage:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
+                "active_certificates": active_certificates,
                 "agents": agents,
+                "certificate_authorities": certificate_authorities,
                 "kms_keys": kms_keys,
                 "kms_operations_this_month": kms_operations_this_month,
+                "mcp_servers": mcp_servers,
                 "projects": projects,
+                "scan_repositories": scan_repositories,
+                "service_accounts": service_accounts,
+                "share_links": share_links,
+                "syncs": syncs,
                 "users": users,
                 "workload_identities": workload_identities,
             }
@@ -63,23 +98,44 @@ class Usage:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
+        active_certificates = d.pop("active_certificates")
+
         agents = d.pop("agents")
+
+        certificate_authorities = d.pop("certificate_authorities")
 
         kms_keys = d.pop("kms_keys")
 
         kms_operations_this_month = d.pop("kms_operations_this_month")
 
+        mcp_servers = d.pop("mcp_servers")
+
         projects = d.pop("projects")
+
+        scan_repositories = d.pop("scan_repositories")
+
+        service_accounts = d.pop("service_accounts")
+
+        share_links = d.pop("share_links")
+
+        syncs = d.pop("syncs")
 
         users = d.pop("users")
 
         workload_identities = d.pop("workload_identities")
 
         usage = cls(
+            active_certificates=active_certificates,
             agents=agents,
+            certificate_authorities=certificate_authorities,
             kms_keys=kms_keys,
             kms_operations_this_month=kms_operations_this_month,
+            mcp_servers=mcp_servers,
             projects=projects,
+            scan_repositories=scan_repositories,
+            service_accounts=service_accounts,
+            share_links=share_links,
+            syncs=syncs,
             users=users,
             workload_identities=workload_identities,
         )

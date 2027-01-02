@@ -33,12 +33,15 @@ class NewWorkloadIdentity:
             and `oidc`; not allowed for `wag`, whose agents are agents of their own.
         audience (str | Unset): The `aud` the external token must carry. Required for `github` and `oidc`; for `wag` it
             is
-            always the authorization server's issuer, so omit it.
+            always the authorization server's issuer (this workspace's own, when all the platform's
+            customers share one issuer), so omit it.
         conditions (list[ConditionView] | Unset): ANDed. A value is exact, or ends in one `*` for a prefix. At least one
             condition must
-            pin the subject: `repository` or `sub` for `github`, `sub` for `oidc`. Optional for
-            `wag`, where they narrow which platform agents may sign in (`agent_id`,
-            `workspace`, `sub`).
+            pin the subject: `repository` or `sub` for `github`, `sub` for `oidc`. For `wag` they
+            narrow which platform agents may sign in (`agent_id`, `workspace`, `sub`) and may be left
+            out, unless all the platform's customers share its issuer
+            (`https://identity.anthropic.com/agents`): then one must name your organization there, as
+            an exact `tenant` or a `sub` up to and including `/agent/`.
         issuer (None | str | Unset): Required for `oidc` and `wag`; for `github` omit it or give the GitHub Actions
             issuer.
     """

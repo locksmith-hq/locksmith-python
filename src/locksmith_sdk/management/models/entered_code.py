@@ -16,7 +16,8 @@ class EnteredCode:
     """The code a user typed. No `Debug`: it is a credential while it is live.
 
     Attributes:
-        code (str): The 6 digits from the email. Spaces and dashes are ignored. Example: 042917.
+        code (str): The 6 digits from the email or the authenticator app, or a recovery code. Spaces and dashes are
+            ignored. Example: 042917.
     """
 
     code: str = _attrs_field(repr=False)

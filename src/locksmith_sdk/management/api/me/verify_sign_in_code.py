@@ -96,10 +96,11 @@ def sync_detailed(
     client: AuthenticatedClient,
     body: EnteredCode,
 ) -> Response[Problem | SignInCode]:
-    """Enter the code sent by email
+    """Enter the code
 
      `400` for a wrong code, with the tries left; after 5 wrong tries, or once it expires, the code stops
-    working and a new one must be sent.
+    working and a new one must be sent. With an authenticator app the code is the app's, or a recovery
+    code, which works once; 5 wrong tries stop every try for 15 minutes (`429`).
 
     Args:
         body (EnteredCode): The code a user typed. No `Debug`: it is a credential while it is
@@ -129,10 +130,11 @@ def sync(
     client: AuthenticatedClient,
     body: EnteredCode,
 ) -> Problem | SignInCode | None:
-    """Enter the code sent by email
+    """Enter the code
 
      `400` for a wrong code, with the tries left; after 5 wrong tries, or once it expires, the code stops
-    working and a new one must be sent.
+    working and a new one must be sent. With an authenticator app the code is the app's, or a recovery
+    code, which works once; 5 wrong tries stop every try for 15 minutes (`429`).
 
     Args:
         body (EnteredCode): The code a user typed. No `Debug`: it is a credential while it is
@@ -157,10 +159,11 @@ async def asyncio_detailed(
     client: AuthenticatedClient,
     body: EnteredCode,
 ) -> Response[Problem | SignInCode]:
-    """Enter the code sent by email
+    """Enter the code
 
      `400` for a wrong code, with the tries left; after 5 wrong tries, or once it expires, the code stops
-    working and a new one must be sent.
+    working and a new one must be sent. With an authenticator app the code is the app's, or a recovery
+    code, which works once; 5 wrong tries stop every try for 15 minutes (`429`).
 
     Args:
         body (EnteredCode): The code a user typed. No `Debug`: it is a credential while it is
@@ -188,10 +191,11 @@ async def asyncio(
     client: AuthenticatedClient,
     body: EnteredCode,
 ) -> Problem | SignInCode | None:
-    """Enter the code sent by email
+    """Enter the code
 
      `400` for a wrong code, with the tries left; after 5 wrong tries, or once it expires, the code stops
-    working and a new one must be sent.
+    working and a new one must be sent. With an authenticator app the code is the app's, or a recovery
+    code, which works once; 5 wrong tries stop every try for 15 minutes (`429`).
 
     Args:
         body (EnteredCode): The code a user typed. No `Debug`: it is a credential while it is

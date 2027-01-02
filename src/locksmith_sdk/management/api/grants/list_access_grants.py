@@ -16,6 +16,7 @@ def _get_kwargs(
     project_id: str | Unset = UNSET,
     user_id: str | Unset = UNSET,
     secret_id: str | Unset = UNSET,
+    cursor: str | Unset = UNSET,
 ) -> dict[str, Any]:
 
     params: dict[str, Any] = {}
@@ -25,6 +26,8 @@ def _get_kwargs(
     params["user_id"] = user_id
 
     params["secret_id"] = secret_id
+
+    params["cursor"] = cursor
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -93,6 +96,7 @@ def sync_detailed(
     project_id: str | Unset = UNSET,
     user_id: str | Unset = UNSET,
     secret_id: str | Unset = UNSET,
+    cursor: str | Unset = UNSET,
 ) -> Response[AccessGrantList | Problem]:
     """Keys and environments given to people and groups (expired ones included)
 
@@ -103,6 +107,7 @@ def sync_detailed(
         project_id (str | Unset):
         user_id (str | Unset):
         secret_id (str | Unset):
+        cursor (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -116,6 +121,7 @@ def sync_detailed(
         project_id=project_id,
         user_id=user_id,
         secret_id=secret_id,
+        cursor=cursor,
     )
 
     response = client.get_httpx_client().request(
@@ -131,6 +137,7 @@ def sync(
     project_id: str | Unset = UNSET,
     user_id: str | Unset = UNSET,
     secret_id: str | Unset = UNSET,
+    cursor: str | Unset = UNSET,
 ) -> AccessGrantList | Problem | None:
     """Keys and environments given to people and groups (expired ones included)
 
@@ -141,6 +148,7 @@ def sync(
         project_id (str | Unset):
         user_id (str | Unset):
         secret_id (str | Unset):
+        cursor (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -155,6 +163,7 @@ def sync(
         project_id=project_id,
         user_id=user_id,
         secret_id=secret_id,
+        cursor=cursor,
     ).parsed
 
 
@@ -164,6 +173,7 @@ async def asyncio_detailed(
     project_id: str | Unset = UNSET,
     user_id: str | Unset = UNSET,
     secret_id: str | Unset = UNSET,
+    cursor: str | Unset = UNSET,
 ) -> Response[AccessGrantList | Problem]:
     """Keys and environments given to people and groups (expired ones included)
 
@@ -174,6 +184,7 @@ async def asyncio_detailed(
         project_id (str | Unset):
         user_id (str | Unset):
         secret_id (str | Unset):
+        cursor (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -187,6 +198,7 @@ async def asyncio_detailed(
         project_id=project_id,
         user_id=user_id,
         secret_id=secret_id,
+        cursor=cursor,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -200,6 +212,7 @@ async def asyncio(
     project_id: str | Unset = UNSET,
     user_id: str | Unset = UNSET,
     secret_id: str | Unset = UNSET,
+    cursor: str | Unset = UNSET,
 ) -> AccessGrantList | Problem | None:
     """Keys and environments given to people and groups (expired ones included)
 
@@ -210,6 +223,7 @@ async def asyncio(
         project_id (str | Unset):
         user_id (str | Unset):
         secret_id (str | Unset):
+        cursor (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -225,5 +239,6 @@ async def asyncio(
             project_id=project_id,
             user_id=user_id,
             secret_id=secret_id,
+            cursor=cursor,
         )
     ).parsed

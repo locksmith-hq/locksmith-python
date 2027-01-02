@@ -19,6 +19,9 @@ T = TypeVar("T", bound="Secret")
 class Secret:
     """
     Attributes:
+        cloud_role (bool): A cloud role: the gateway assumes a role in the customer's cloud account with its own
+            identity, so there is no
+            stored value and no versions, and `POST .../versions` answers `409`.
         created_at (datetime.datetime):
         decoy (bool): A decoy planted by Security watch: every use is refused and raises an alert. Not one of the
             workspace's own secrets, so the console's counts leave it out. Only workspace owners and
@@ -41,6 +44,7 @@ class Secret:
             `null` when never.
     """
 
+    cloud_role: bool
     created_at: datetime.datetime
     decoy: bool
     description: str
@@ -57,6 +61,8 @@ class Secret:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        cloud_role = self.cloud_role
+
         created_at = self.created_at.isoformat()
 
         decoy = self.decoy
@@ -93,6 +99,7 @@ class Secret:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
+                "cloud_role": cloud_role,
                 "created_at": created_at,
                 "decoy": decoy,
                 "description": description,
@@ -115,6 +122,8 @@ class Secret:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
+        cloud_role = d.pop("cloud_role")
+
         created_at = isoparse(d.pop("created_at"))
 
         decoy = d.pop("decoy")
@@ -157,6 +166,7 @@ class Secret:
         last_used_at = _parse_last_used_at(d.pop("last_used_at", UNSET))
 
         secret = cls(
+            cloud_role=cloud_role,
             created_at=created_at,
             decoy=decoy,
             description=description,

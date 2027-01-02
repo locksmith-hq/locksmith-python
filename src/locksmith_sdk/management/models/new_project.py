@@ -18,15 +18,21 @@ class NewProject:
     Attributes:
         name (str):
         description (str | Unset):
+        with_default_environments (bool | Unset): `false` makes the project without the workspace's default
+            environments, for a client that creates its own.
+            The default is `true`.
     """
 
     name: str
     description: str | Unset = UNSET
+    with_default_environments: bool | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
         name = self.name
 
         description = self.description
+
+        with_default_environments = self.with_default_environments
 
         field_dict: dict[str, Any] = {}
 
@@ -37,6 +43,8 @@ class NewProject:
         )
         if description is not UNSET:
             field_dict["description"] = description
+        if with_default_environments is not UNSET:
+            field_dict["with_default_environments"] = with_default_environments
 
         return field_dict
 
@@ -47,9 +55,12 @@ class NewProject:
 
         description = d.pop("description", UNSET)
 
+        with_default_environments = d.pop("with_default_environments", UNSET)
+
         new_project = cls(
             name=name,
             description=description,
+            with_default_environments=with_default_environments,
         )
 
         return new_project

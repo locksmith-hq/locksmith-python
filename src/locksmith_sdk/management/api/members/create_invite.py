@@ -98,6 +98,9 @@ def sync_detailed(
 ) -> Response[InviteCreated | Problem]:
     """Invite a person to the bound org
 
+     Inviting an admin or owner asks for an email code entered in this sign-in in the last 10 minutes, as
+    making a member one does (`403` step-up-required).
+
     Args:
         body (NewInvite):
 
@@ -127,6 +130,9 @@ def sync(
 ) -> InviteCreated | Problem | None:
     """Invite a person to the bound org
 
+     Inviting an admin or owner asks for an email code entered in this sign-in in the last 10 minutes, as
+    making a member one does (`403` step-up-required).
+
     Args:
         body (NewInvite):
 
@@ -150,6 +156,9 @@ async def asyncio_detailed(
     body: NewInvite,
 ) -> Response[InviteCreated | Problem]:
     """Invite a person to the bound org
+
+     Inviting an admin or owner asks for an email code entered in this sign-in in the last 10 minutes, as
+    making a member one does (`403` step-up-required).
 
     Args:
         body (NewInvite):
@@ -177,6 +186,9 @@ async def asyncio(
     body: NewInvite,
 ) -> InviteCreated | Problem | None:
     """Invite a person to the bound org
+
+     Inviting an admin or owner asks for an email code entered in this sign-in in the last 10 minutes, as
+    making a member one does (`403` step-up-required).
 
     Args:
         body (NewInvite):

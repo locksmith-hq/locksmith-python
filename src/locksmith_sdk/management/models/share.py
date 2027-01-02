@@ -26,7 +26,9 @@ class Share:
         kind (str): `secret` for a saved secret, `value` for a pasted value. Example: secret.
         label (str): What it is, in the maker's words.
         max_views (int | None): How many times it can be opened; null when it has no view limit.
-        state (str): `active`, `expired`, `used` (no views left) or `revoked`. Example: active.
+        state (str): `active`, `expired`, `used` (no views left), `revoked`, `preparing` (its key is being sealed) or
+            `failed` (that
+            never finished, so the link opens nothing). Example: active.
         version (int): The version shared (1 for a pasted value).
         views (int):
         created_by (None | str | Unset): Public id of the user who made it; null once they are no longer a member of the

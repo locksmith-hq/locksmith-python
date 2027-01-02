@@ -102,6 +102,10 @@ def sync_detailed(
 ) -> Response[Member | Problem]:
     """Change a member's role
 
+     Making someone an admin or owner asks for an email code entered in this sign-in in the last 10
+    minutes (`403` step-up-required: send one with `POST /v1/me/sign-in-code/step-up`, verify it and try
+    again). An install that cannot send email does not ask.
+
     Args:
         user_id (str):
         body (PatchMember):
@@ -134,6 +138,10 @@ def sync(
 ) -> Member | Problem | None:
     """Change a member's role
 
+     Making someone an admin or owner asks for an email code entered in this sign-in in the last 10
+    minutes (`403` step-up-required: send one with `POST /v1/me/sign-in-code/step-up`, verify it and try
+    again). An install that cannot send email does not ask.
+
     Args:
         user_id (str):
         body (PatchMember):
@@ -160,6 +168,10 @@ async def asyncio_detailed(
     body: PatchMember,
 ) -> Response[Member | Problem]:
     """Change a member's role
+
+     Making someone an admin or owner asks for an email code entered in this sign-in in the last 10
+    minutes (`403` step-up-required: send one with `POST /v1/me/sign-in-code/step-up`, verify it and try
+    again). An install that cannot send email does not ask.
 
     Args:
         user_id (str):
@@ -190,6 +202,10 @@ async def asyncio(
     body: PatchMember,
 ) -> Member | Problem | None:
     """Change a member's role
+
+     Making someone an admin or owner asks for an email code entered in this sign-in in the last 10
+    minutes (`403` step-up-required: send one with `POST /v1/me/sign-in-code/step-up`, verify it and try
+    again). An install that cannot send email does not ask.
 
     Args:
         user_id (str):

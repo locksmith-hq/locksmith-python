@@ -3,12 +3,16 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 from dateutil.parser import isoparse
 from typing_extensions import Self
+
+if TYPE_CHECKING:
+    from ..models.environment_agent_limits import EnvironmentAgentLimits
+
 
 T = TypeVar("T", bound="Environment")
 
@@ -17,28 +21,34 @@ T = TypeVar("T", bound="Environment")
 class Environment:
     """
     Attributes:
+        agent_limits (EnvironmentAgentLimits): What agents may do without asking with an environment's secrets.
         created_at (datetime.datetime):
         description (str):
         id (str):
         name (str):
         production (bool): Tagged production: guarded in the console. Not tied to the environment's name or place.
         project_id (str):
+        require_approval (bool): Changes to its secrets wait for approval.
         restricted (bool): Restricted: only the workspace's owners and admins, the project's admins and those
             granted it reach its secrets (PK-3).
         updated_at (datetime.datetime):
     """
 
+    agent_limits: EnvironmentAgentLimits
     created_at: datetime.datetime
     description: str
     id: str
     name: str
     production: bool
     project_id: str
+    require_approval: bool
     restricted: bool
     updated_at: datetime.datetime
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        agent_limits = self.agent_limits.to_dict()
+
         created_at = self.created_at.isoformat()
 
         description = self.description
@@ -51,6 +61,8 @@ class Environment:
 
         project_id = self.project_id
 
+        require_approval = self.require_approval
+
         restricted = self.restricted
 
         updated_at = self.updated_at.isoformat()
@@ -59,12 +71,14 @@ class Environment:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
+                "agent_limits": agent_limits,
                 "created_at": created_at,
                 "description": description,
                 "id": id,
                 "name": name,
                 "production": production,
                 "project_id": project_id,
+                "require_approval": require_approval,
                 "restricted": restricted,
                 "updated_at": updated_at,
             }
@@ -74,7 +88,11 @@ class Environment:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.environment_agent_limits import EnvironmentAgentLimits
+
         d = dict(src_dict)
+        agent_limits = EnvironmentAgentLimits.from_dict(d.pop("agent_limits"))
+
         created_at = isoparse(d.pop("created_at"))
 
         description = d.pop("description")
@@ -87,17 +105,21 @@ class Environment:
 
         project_id = d.pop("project_id")
 
+        require_approval = d.pop("require_approval")
+
         restricted = d.pop("restricted")
 
         updated_at = isoparse(d.pop("updated_at"))
 
         environment = cls(
+            agent_limits=agent_limits,
             created_at=created_at,
             description=description,
             id=id,
             name=name,
             production=production,
             project_id=project_id,
+            require_approval=require_approval,
             restricted=restricted,
             updated_at=updated_at,
         )

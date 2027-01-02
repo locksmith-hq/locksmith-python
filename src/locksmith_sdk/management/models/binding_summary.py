@@ -25,23 +25,24 @@ class BindingSummary:
 
     Attributes:
         kind (BindingKind): What a binding lets the gateway do.
-        name (str): Display name: the database name (`pg`), the origin or host (`http`, `git`), the role (`aws`).
+        name (str): Display name: the database name (`pg`), the origin or host (`http`, `git`), the role (`aws`), the
+            identity provider (`gcp`), the user and server (`ssh`).
         allowed_actions (list[str] | None | Unset): `aws`: the IAM actions the org's unexpired `delegate` grants on this
             binding allow
             (sorted, de-duplicated; names only, never resources). Computed on read, never published.
         database (None | str | Unset): `pg`: the bound database.
         default_decision (None | ToolDecision | Unset):
         header (None | str | Unset): `http`: the header the secret is injected into (never its value or template).
-        host (None | str | Unset): `pg`, `git`: the upstream host.
+        host (None | str | Unset): `pg`, `git`, `ssh`: the upstream host.
         max_duration_secs (int | None | Unset): `aws`: the longest vended session, in seconds.
         origin (None | str | Unset): `http`: the exact upstream origin.
-        port (int | None | Unset): `pg`: the upstream port.
+        port (int | None | Unset): `pg`, `ssh`: the upstream port.
         region (None | str | Unset): `aws`: the region.
         repo (None | str | Unset): `git`: `owner` or `owner/repo`.
-        role (None | str | Unset): `aws`: the role ARN.
+        role (None | str | Unset): `aws`: the role ARN; `gcp`: the service account.
         tls (BindingTls | None | Unset):
         tools (list[ToolRule] | None | Unset): `mcp`: the per-tool rules, in name order. Refused on every other kind.
-        user (None | str | Unset): `pg`: the bound database user.
+        user (None | str | Unset): `pg`: the bound database user; `ssh`: the user on the server.
         vend (bool | None | Unset): `aws`: whether short-lived credentials may be vended.
     """
 

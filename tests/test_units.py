@@ -23,62 +23,8 @@ from locksmith_sdk.management.models.agent_token import AgentToken
 from locksmith_sdk.management.types import Response
 
 from .conftest import CANARY
+from .support import GW, NOW, URL, Recorder, agent, async_agent, token_body
 from .test_scenarios import Seen, assert_no_canary
-
-URL = "https://locksmith.test"
-GW = "https://gateway.test"
-NOW = 1_900_000_000.0
-
-
-def token_body(token: str, expires_in: float) -> dict[str, Any]:
-    return {
-        "access_token": token,
-        "token_type": "Bearer",
-        "expires_in": expires_in,
-        "expires_at": "2000-01-01T00:00:00Z",  # ignored: a wrong local clock would misread it
-    }
-
-
-class Recorder:
-    """A MockTransport handler that records requests and answers exchanges and grants."""
-
-    def __init__(self, expires_in: float = 900, delay: float = 0.0) -> None:
-        self.requests: list[httpx.Request] = []
-        self.exchanges = 0
-        self.expires_in = expires_in
-        self.delay = delay
-        self.lock = threading.Lock()
-
-    def __call__(self, request: httpx.Request) -> httpx.Response:
-        with self.lock:
-            self.requests.append(request)
-        if request.url.path in ("/v1/agent-tokens", "/v1/workload-tokens"):
-            with self.lock:
-                self.exchanges += 1
-                n = self.exchanges
-            if self.delay:
-                threading.Event().wait(self.delay)
-            return httpx.Response(200, json=token_body(f"agent-token-{n}", self.expires_in))
-        if request.url.path == "/v1/grants":
-            return httpx.Response(
-                200, json={"agent_id": "0190d8a4-0000-7000-8000-0000000000a1", "grants": []}
-            )
-        if request.url.path == "/v1/relay":
-            return httpx.Response(200, json={"status": 201, "headers": [], "body": "ok"})
-        return httpx.Response(404, json={"error": "not_found", "request_id": "r"})
-
-
-def agent(rec: Recorder, **kw: Any) -> AgentClient:
-    c = AgentClient(
-        gateway_url=GW,
-        control_plane_url=URL,
-        enrollment_secret=CANARY["enrollment_secret"],
-        transport=httpx.MockTransport(rec),
-        **kw,
-    )
-    c._now = lambda: NOW
-    return c
-
 
 # -- token handling ------------------------------------------------------------------------------------
 
@@ -110,19 +56,7 @@ def test_concurrent_async_callers_share_one_exchange() -> None:
     rec = Recorder()
 
     async def main() -> None:
-        async def handler(request: httpx.Request) -> httpx.Response:
-            if request.url.path == "/v1/agent-tokens":
-                await asyncio.sleep(0.05)
-            return rec(request)
-
-        c = AsyncAgentClient(
-            gateway_url=GW,
-            control_plane_url=URL,
-            enrollment_secret=CANARY["enrollment_secret"],
-            transport=httpx.MockTransport(handler),
-        )
-        c._now = lambda: NOW
-        async with c:
+        async with async_agent(rec) as c:
             await asyncio.gather(*(c.list_grants() for _ in range(8)))
 
     asyncio.run(main())
@@ -155,17 +89,7 @@ def test_a_cancelled_task_does_not_cancel_the_shared_exchange() -> None:
     rec = Recorder()
 
     async def main() -> None:
-        async def handler(request: httpx.Request) -> httpx.Response:
-            if request.url.path == "/v1/agent-tokens":
-                await asyncio.sleep(0.05)
-            return rec(request)
-
-        async with AsyncAgentClient(
-            gateway_url=GW,
-            control_plane_url=URL,
-            enrollment_secret=CANARY["enrollment_secret"],
-            transport=httpx.MockTransport(handler),
-        ) as c:
+        async with async_agent(rec) as c:
             impatient = asyncio.create_task(c.list_grants())
             patient = asyncio.create_task(c.list_grants())
             await asyncio.sleep(0.01)
@@ -283,12 +207,30 @@ def test_an_unexpected_success_body_is_an_sdk_error(body: str) -> None:
         c.list_grants,
         c.list_mcp_upstreams,
         c.aws_credentials,
+        c.gcp_credentials,
+        lambda: c.approval_status("apv_a"),
         lambda: c.relay("s", 1, "GET", "https://x/"),
         lambda: c.kms.encrypt("k", b"x"),
         lambda: c.kms.verify("k", b"m", b"s"),
     ):
         with pytest.raises(LocksmithError, match="unexpected"):
             call()
+
+
+def test_the_wait_for_an_approval_is_added_to_the_time_limit() -> None:
+    asked: list[tuple[str, float | None]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked.append((request.url.query.decode(), request.extensions["timeout"]["read"]))
+        return httpx.Response(200, json={"status": "waiting"})
+
+    transport = httpx.MockTransport(handler)
+    with AgentClient(gateway_url=GW, token="t", timeout=5, transport=transport) as c:
+        assert c.approval_status("apv_a", wait_secs=20) == "waiting"
+        assert c.approval_status("apv_a") == "waiting"
+    with AgentClient(gateway_url=GW, token="t", timeout=httpx.Timeout(None), transport=transport) as c:
+        c.approval_status("apv_a", wait_secs=20)
+    assert asked == [("wait=20", 25.0), ("", 5.0), ("wait=20", None)]
 
 
 def test_kms_takes_bytes_only() -> None:
@@ -301,6 +243,8 @@ def test_ids_stay_in_their_path_segment(bad: str) -> None:
     rec = Recorder()
     with pytest.raises(ValueError, match="an id must not"):
         agent(rec).kms.sign(bad, b"m")
+    with pytest.raises(ValueError, match="an id must not"):
+        agent(rec).approval_status(bad)
     with Locksmith(URL, token="t", transport=httpx.MockTransport(rec)) as ls:
         with pytest.raises(ValueError, match="an id must not"):
             delete_agent.sync_detailed(bad, client=ls.api)
@@ -433,9 +377,10 @@ def test_a_gateway_refusal_says_why() -> None:
 
 
 def test_errors_pickle_without_losing_fields() -> None:
-    e = LocksmithError(403, error="no_grant", request_id="r1")
+    e = LocksmithError(403, error="no_grant", request_id="r1", approval_id="apv_a")
     e2 = pickle.loads(pickle.dumps(e))
-    assert (e2.status, e2.error, e2.request_id, str(e2)) == (403, "no_grant", "r1", str(e))
+    assert (e2.status, e2.error, e2.request_id, e2.approval_id) == (403, "no_grant", "r1", "apv_a")
+    assert str(e2) == str(e)
 
 
 def test_person_token_callback_is_asked_per_request() -> None:

@@ -8,13 +8,14 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 from typing_extensions import Self
 
-T = TypeVar("T", bound="NewConnectionCheckScope")
+T = TypeVar("T", bound="ServiceAccountAccessAccess")
 
 
 @_attrs_define
-class NewConnectionCheckScope:
-    """Where the check signs in when the provider checks on a target (a repository-scoped token): the first sync's
-    scope fields named by the provider's `check_scope`. Ignored by providers that check the sign-in alone.
+class ServiceAccountAccessAccess:
+    """Area to level (`none`, `view`, `change`, and `change_only` for `secrets`); an area left out is closed to it. At
+    most `change` for `projects`, `secrets` and `agent_access`, and `view` for the other areas. Never a secret's
+    value.
 
     """
 
@@ -30,10 +31,10 @@ class NewConnectionCheckScope:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        new_connection_check_scope = cls()
+        service_account_access_access = cls()
 
-        new_connection_check_scope.additional_properties = d
-        return new_connection_check_scope
+        service_account_access_access.additional_properties = d
+        return service_account_access_access
 
     @property
     def additional_keys(self) -> list[str]:

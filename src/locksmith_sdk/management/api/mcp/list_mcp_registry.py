@@ -15,6 +15,7 @@ def _get_kwargs(
     *,
     search: str | Unset = UNSET,
     limit: int | Unset = UNSET,
+    cursor: str | Unset = UNSET,
 ) -> dict[str, Any]:
 
     params: dict[str, Any] = {}
@@ -22,6 +23,8 @@ def _get_kwargs(
     params["search"] = search
 
     params["limit"] = limit
+
+    params["cursor"] = cursor
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -89,15 +92,17 @@ def sync_detailed(
     client: AuthenticatedClient,
     search: str | Unset = UNSET,
     limit: int | Unset = UNSET,
+    cursor: str | Unset = UNSET,
 ) -> Response[McpRegistryList | Problem]:
     """Remote servers from the MCP Registry
 
-     The MCP Registry's remote servers the API mirrors once a day, by title. Empty when the mirror is off
-    or has not run.
+     The MCP Registry's remote servers, a page at a time, searched by name. When the registry cannot be
+    reached, the servers the API mirrors once a day. Empty when the registry is turned off.
 
     Args:
         search (str | Unset):
         limit (int | Unset):
+        cursor (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -110,6 +115,7 @@ def sync_detailed(
     kwargs = _get_kwargs(
         search=search,
         limit=limit,
+        cursor=cursor,
     )
 
     response = client.get_httpx_client().request(
@@ -124,15 +130,17 @@ def sync(
     client: AuthenticatedClient,
     search: str | Unset = UNSET,
     limit: int | Unset = UNSET,
+    cursor: str | Unset = UNSET,
 ) -> McpRegistryList | Problem | None:
     """Remote servers from the MCP Registry
 
-     The MCP Registry's remote servers the API mirrors once a day, by title. Empty when the mirror is off
-    or has not run.
+     The MCP Registry's remote servers, a page at a time, searched by name. When the registry cannot be
+    reached, the servers the API mirrors once a day. Empty when the registry is turned off.
 
     Args:
         search (str | Unset):
         limit (int | Unset):
+        cursor (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -146,6 +154,7 @@ def sync(
         client=client,
         search=search,
         limit=limit,
+        cursor=cursor,
     ).parsed
 
 
@@ -154,15 +163,17 @@ async def asyncio_detailed(
     client: AuthenticatedClient,
     search: str | Unset = UNSET,
     limit: int | Unset = UNSET,
+    cursor: str | Unset = UNSET,
 ) -> Response[McpRegistryList | Problem]:
     """Remote servers from the MCP Registry
 
-     The MCP Registry's remote servers the API mirrors once a day, by title. Empty when the mirror is off
-    or has not run.
+     The MCP Registry's remote servers, a page at a time, searched by name. When the registry cannot be
+    reached, the servers the API mirrors once a day. Empty when the registry is turned off.
 
     Args:
         search (str | Unset):
         limit (int | Unset):
+        cursor (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -175,6 +186,7 @@ async def asyncio_detailed(
     kwargs = _get_kwargs(
         search=search,
         limit=limit,
+        cursor=cursor,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -187,15 +199,17 @@ async def asyncio(
     client: AuthenticatedClient,
     search: str | Unset = UNSET,
     limit: int | Unset = UNSET,
+    cursor: str | Unset = UNSET,
 ) -> McpRegistryList | Problem | None:
     """Remote servers from the MCP Registry
 
-     The MCP Registry's remote servers the API mirrors once a day, by title. Empty when the mirror is off
-    or has not run.
+     The MCP Registry's remote servers, a page at a time, searched by name. When the registry cannot be
+    reached, the servers the API mirrors once a day. Empty when the registry is turned off.
 
     Args:
         search (str | Unset):
         limit (int | Unset):
+        cursor (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -210,5 +224,6 @@ async def asyncio(
             client=client,
             search=search,
             limit=limit,
+            cursor=cursor,
         )
     ).parsed

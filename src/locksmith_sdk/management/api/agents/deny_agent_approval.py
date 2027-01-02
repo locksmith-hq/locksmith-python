@@ -102,8 +102,8 @@ def sync_detailed(
 ) -> Response[AgentApproval | Problem]:
     """Refuse an agent's held call
 
-     The same call is refused for an hour without a new approval. The same people as approving. `409`
-    when it is no longer open.
+     The same call is refused for an hour without a new approval. Workspace owners and admins, the
+    agent's own users and the users chosen to approve its calls. `409` when it is no longer open.
 
     Args:
         approval_id (str):
@@ -137,8 +137,8 @@ def sync(
 ) -> AgentApproval | Problem | None:
     """Refuse an agent's held call
 
-     The same call is refused for an hour without a new approval. The same people as approving. `409`
-    when it is no longer open.
+     The same call is refused for an hour without a new approval. Workspace owners and admins, the
+    agent's own users and the users chosen to approve its calls. `409` when it is no longer open.
 
     Args:
         approval_id (str):
@@ -167,8 +167,8 @@ async def asyncio_detailed(
 ) -> Response[AgentApproval | Problem]:
     """Refuse an agent's held call
 
-     The same call is refused for an hour without a new approval. The same people as approving. `409`
-    when it is no longer open.
+     The same call is refused for an hour without a new approval. Workspace owners and admins, the
+    agent's own users and the users chosen to approve its calls. `409` when it is no longer open.
 
     Args:
         approval_id (str):
@@ -200,8 +200,8 @@ async def asyncio(
 ) -> AgentApproval | Problem | None:
     """Refuse an agent's held call
 
-     The same call is refused for an hour without a new approval. The same people as approving. `409`
-    when it is no longer open.
+     The same call is refused for an hour without a new approval. Workspace owners and admins, the
+    agent's own users and the users chosen to approve its calls. `409` when it is no longer open.
 
     Args:
         approval_id (str):

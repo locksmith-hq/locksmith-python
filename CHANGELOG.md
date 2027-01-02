@@ -7,7 +7,10 @@ First version in its own repository, moved from `locksmith-sdks` with its histor
 ### Added
 
 - `agent.kms`: encrypt, decrypt, re-encrypt, data keys, sign, verify and MACs with a KMS key the agent has a grant on.
-- The management client covers the whole current API (229 operations).
+- The management client covers the whole current API (324 operations).
+- `gcp_credentials`: a short-lived Google Cloud access token for a bound service account.
+- `approval_status`, `LocksmithError.approval_id` and `approval_url`: wait for a person to approve a call the gateway held, then make it
+  again.
 - `authenticate()` on both agent clients, to exchange the token up front.
 - Async token callables for `AsyncAgentClient` and the management client's `_async` calls.
 - `LocksmithError.reason`.

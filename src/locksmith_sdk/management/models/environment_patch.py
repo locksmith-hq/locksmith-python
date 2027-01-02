@@ -2,12 +2,16 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from typing_extensions import Self
 
 from ..types import UNSET, Unset
+
+if TYPE_CHECKING:
+    from ..models.environment_agent_limits import EnvironmentAgentLimits
+
 
 T = TypeVar("T", bound="EnvironmentPatch")
 
@@ -17,16 +21,32 @@ class EnvironmentPatch:
     """`PATCH` body of an environment: name, description and the production tag.
 
     Attributes:
+        agent_limits (EnvironmentAgentLimits | None | Unset):
         description (None | str | Unset):
         name (None | str | Unset):
         production (bool | None | Unset):
+        require_approval (bool | None | Unset): `false` stops asking for approval of changes to its secrets (workspace
+            owners and admins). Asking for it is not
+            part of this build: `true` is refused unless it is on already.
     """
 
+    agent_limits: EnvironmentAgentLimits | None | Unset = UNSET
     description: None | str | Unset = UNSET
     name: None | str | Unset = UNSET
     production: bool | None | Unset = UNSET
+    require_approval: bool | None | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.environment_agent_limits import EnvironmentAgentLimits
+
+        agent_limits: dict[str, Any] | None | Unset
+        if isinstance(self.agent_limits, Unset):
+            agent_limits = UNSET
+        elif isinstance(self.agent_limits, EnvironmentAgentLimits):
+            agent_limits = self.agent_limits.to_dict()
+        else:
+            agent_limits = self.agent_limits
+
         description: None | str | Unset
         if isinstance(self.description, Unset):
             description = UNSET
@@ -45,21 +65,50 @@ class EnvironmentPatch:
         else:
             production = self.production
 
+        require_approval: bool | None | Unset
+        if isinstance(self.require_approval, Unset):
+            require_approval = UNSET
+        else:
+            require_approval = self.require_approval
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
+        if agent_limits is not UNSET:
+            field_dict["agent_limits"] = agent_limits
         if description is not UNSET:
             field_dict["description"] = description
         if name is not UNSET:
             field_dict["name"] = name
         if production is not UNSET:
             field_dict["production"] = production
+        if require_approval is not UNSET:
+            field_dict["require_approval"] = require_approval
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.environment_agent_limits import EnvironmentAgentLimits
+
         d = dict(src_dict)
+
+        def _parse_agent_limits(data: object) -> EnvironmentAgentLimits | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                agent_limits_type_0 = EnvironmentAgentLimits.from_dict(data)
+
+                return agent_limits_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(EnvironmentAgentLimits | None | Unset, data)
+
+        agent_limits = _parse_agent_limits(d.pop("agent_limits", UNSET))
 
         def _parse_description(data: object) -> None | str | Unset:
             if data is None:
@@ -88,10 +137,21 @@ class EnvironmentPatch:
 
         production = _parse_production(d.pop("production", UNSET))
 
+        def _parse_require_approval(data: object) -> bool | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(bool | None | Unset, data)
+
+        require_approval = _parse_require_approval(d.pop("require_approval", UNSET))
+
         environment_patch = cls(
+            agent_limits=agent_limits,
             description=description,
             name=name,
             production=production,
+            require_approval=require_approval,
         )
 
         return environment_patch

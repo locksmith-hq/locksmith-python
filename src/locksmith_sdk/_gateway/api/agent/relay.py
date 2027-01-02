@@ -101,8 +101,8 @@ def sync_detailed(
     client: AuthenticatedClient,
     body: RelayRequest,
 ) -> Response[Error | RelayResponse]:
-    """Send one HTTP request with a granted secret injected by the gateway; the response comes back
-    redacted
+    """Send one HTTP request with a granted secret injected by the gateway, or signed in by it to AWS or
+    Google Cloud; the response comes back redacted
 
     Args:
         body (RelayRequest):
@@ -131,8 +131,8 @@ def sync(
     client: AuthenticatedClient,
     body: RelayRequest,
 ) -> Error | RelayResponse | None:
-    """Send one HTTP request with a granted secret injected by the gateway; the response comes back
-    redacted
+    """Send one HTTP request with a granted secret injected by the gateway, or signed in by it to AWS or
+    Google Cloud; the response comes back redacted
 
     Args:
         body (RelayRequest):
@@ -156,8 +156,8 @@ async def asyncio_detailed(
     client: AuthenticatedClient,
     body: RelayRequest,
 ) -> Response[Error | RelayResponse]:
-    """Send one HTTP request with a granted secret injected by the gateway; the response comes back
-    redacted
+    """Send one HTTP request with a granted secret injected by the gateway, or signed in by it to AWS or
+    Google Cloud; the response comes back redacted
 
     Args:
         body (RelayRequest):
@@ -184,8 +184,8 @@ async def asyncio(
     client: AuthenticatedClient,
     body: RelayRequest,
 ) -> Error | RelayResponse | None:
-    """Send one HTTP request with a granted secret injected by the gateway; the response comes back
-    redacted
+    """Send one HTTP request with a granted secret injected by the gateway, or signed in by it to AWS or
+    Google Cloud; the response comes back redacted
 
     Args:
         body (RelayRequest):

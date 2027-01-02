@@ -101,8 +101,8 @@ def sync_detailed(
     """List agents' actions that wait for a person's yes
 
      Newest first. Workspace owners and admins see every agent's; anyone else sees the approvals of their
-    own agents (the ones they connected or registered). An open approval past its end is closed
-    (`expired`) first.
+    own agents (the ones they connected or registered) and those they were chosen to approve. An open
+    approval past its end is closed (`expired`) first.
 
     Args:
         state (str | Unset):
@@ -143,8 +143,8 @@ def sync(
     """List agents' actions that wait for a person's yes
 
      Newest first. Workspace owners and admins see every agent's; anyone else sees the approvals of their
-    own agents (the ones they connected or registered). An open approval past its end is closed
-    (`expired`) first.
+    own agents (the ones they connected or registered) and those they were chosen to approve. An open
+    approval past its end is closed (`expired`) first.
 
     Args:
         state (str | Unset):
@@ -180,8 +180,8 @@ async def asyncio_detailed(
     """List agents' actions that wait for a person's yes
 
      Newest first. Workspace owners and admins see every agent's; anyone else sees the approvals of their
-    own agents (the ones they connected or registered). An open approval past its end is closed
-    (`expired`) first.
+    own agents (the ones they connected or registered) and those they were chosen to approve. An open
+    approval past its end is closed (`expired`) first.
 
     Args:
         state (str | Unset):
@@ -220,8 +220,8 @@ async def asyncio(
     """List agents' actions that wait for a person's yes
 
      Newest first. Workspace owners and admins see every agent's; anyone else sees the approvals of their
-    own agents (the ones they connected or registered). An open approval past its end is closed
-    (`expired`) first.
+    own agents (the ones they connected or registered) and those they were chosen to approve. An open
+    approval past its end is closed (`expired`) first.
 
     Args:
         state (str | Unset):

@@ -22,10 +22,16 @@ class McpCatalogEntry:
         catalog_key (str): What `catalog_key` names when a server is connected from this entry.
         category (Category): The directory's groups, in the order the console lists them.
         credential_hint (str):
+        credential_optional (bool): The server also works with no credential: connect it with `auth: none`, or with the
+            key `auth` describes.
         display_name (str):
         docs_url (str):
         header (None | str):
-        oauth_only (bool): Listed but not connectable yet: the server signs in only with OAuth.
+        oauth (bool): The server signs its users in with OAuth: offer it first, and the credential `auth` describes as
+            the other way.
+        oauth_only (bool): OAuth is its only sign-in.
+        popular_rank (int | None): Its place among the popular servers, 1 the most popular; `null` for one that is not
+            among them.
         publisher (str):
         summary (str):
         template (None | str):
@@ -37,10 +43,13 @@ class McpCatalogEntry:
     catalog_key: str
     category: Category
     credential_hint: str
+    credential_optional: bool
     display_name: str
     docs_url: str
     header: None | str
+    oauth: bool
     oauth_only: bool
+    popular_rank: int | None
     publisher: str
     summary: str
     template: None | str
@@ -57,6 +66,8 @@ class McpCatalogEntry:
 
         credential_hint = self.credential_hint
 
+        credential_optional = self.credential_optional
+
         display_name = self.display_name
 
         docs_url = self.docs_url
@@ -64,7 +75,12 @@ class McpCatalogEntry:
         header: None | str
         header = self.header
 
+        oauth = self.oauth
+
         oauth_only = self.oauth_only
+
+        popular_rank: int | None
+        popular_rank = self.popular_rank
 
         publisher = self.publisher
 
@@ -85,10 +101,13 @@ class McpCatalogEntry:
                 "catalog_key": catalog_key,
                 "category": category,
                 "credential_hint": credential_hint,
+                "credential_optional": credential_optional,
                 "display_name": display_name,
                 "docs_url": docs_url,
                 "header": header,
+                "oauth": oauth,
                 "oauth_only": oauth_only,
+                "popular_rank": popular_rank,
                 "publisher": publisher,
                 "summary": summary,
                 "template": template,
@@ -110,6 +129,8 @@ class McpCatalogEntry:
 
         credential_hint = d.pop("credential_hint")
 
+        credential_optional = d.pop("credential_optional")
+
         display_name = d.pop("display_name")
 
         docs_url = d.pop("docs_url")
@@ -121,7 +142,16 @@ class McpCatalogEntry:
 
         header = _parse_header(d.pop("header"))
 
+        oauth = d.pop("oauth")
+
         oauth_only = d.pop("oauth_only")
+
+        def _parse_popular_rank(data: object) -> int | None:
+            if data is None:
+                return data
+            return cast(int | None, data)
+
+        popular_rank = _parse_popular_rank(d.pop("popular_rank"))
 
         publisher = d.pop("publisher")
 
@@ -143,10 +173,13 @@ class McpCatalogEntry:
             catalog_key=catalog_key,
             category=category,
             credential_hint=credential_hint,
+            credential_optional=credential_optional,
             display_name=display_name,
             docs_url=docs_url,
             header=header,
+            oauth=oauth,
             oauth_only=oauth_only,
+            popular_rank=popular_rank,
             publisher=publisher,
             summary=summary,
             template=template,

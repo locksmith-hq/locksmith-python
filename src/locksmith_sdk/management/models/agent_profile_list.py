@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 from typing_extensions import Self
+
+from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.agent_profile import AgentProfile
@@ -21,10 +23,12 @@ class AgentProfileList:
     Attributes:
         items (list[AgentProfile]):
         network (bool): Whether addresses and User-Agents are shown to this reader (workspace owners and admins).
+        next_ (None | str | Unset): The `cursor` of the next page; absent on the last one.
     """
 
     items: list[AgentProfile]
     network: bool
+    next_: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -35,6 +39,12 @@ class AgentProfileList:
 
         network = self.network
 
+        next_: None | str | Unset
+        if isinstance(self.next_, Unset):
+            next_ = UNSET
+        else:
+            next_ = self.next_
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -43,6 +53,8 @@ class AgentProfileList:
                 "network": network,
             }
         )
+        if next_ is not UNSET:
+            field_dict["next"] = next_
 
         return field_dict
 
@@ -60,9 +72,19 @@ class AgentProfileList:
 
         network = d.pop("network")
 
+        def _parse_next_(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        next_ = _parse_next_(d.pop("next", UNSET))
+
         agent_profile_list = cls(
             items=items,
             network=network,
+            next_=next_,
         )
 
         agent_profile_list.additional_properties = d

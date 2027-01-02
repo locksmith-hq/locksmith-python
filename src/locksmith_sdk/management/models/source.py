@@ -6,6 +6,7 @@ class Source(str, Enum):
     ASSIGNED = "assigned"
     BILLING = "billing"
     DEFAULT = "default"
+    LINKED = "linked"
     TRIAL = "trial"
 
     def __str__(self) -> str:

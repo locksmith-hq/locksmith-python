@@ -8,7 +8,7 @@
 - `Secret`: the holder that keeps credentials out of reprs, logs and errors.
 """
 
-from ._agent_types import AwsCredentials, RelayResponse
+from ._agent_types import AwsCredentials, GcpCredentials, RelayResponse
 from ._kms import KmsCiphertext, KmsDataKey, KmsMac, KmsPlaintext, KmsSignature, KmsVerification
 from ._management import Locksmith
 from ._secret import Secret
@@ -21,6 +21,7 @@ __all__ = [
     "AgentClient",
     "AsyncAgentClient",
     "AwsCredentials",
+    "GcpCredentials",
     "KmsCiphertext",
     "KmsDataKey",
     "KmsMac",

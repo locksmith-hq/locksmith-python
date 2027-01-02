@@ -4,6 +4,7 @@ from enum import Enum
 
 class ServerAuth(str, Enum):
     NONE = "none"
+    OAUTH = "oauth"
     SECRET_HEADER = "secret_header"
 
     def __str__(self) -> str:

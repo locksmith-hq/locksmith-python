@@ -24,8 +24,8 @@ class AuditEvent:
     """One audit event.
 
     Attributes:
-        actor (str): `agent:<id>`, `user:<id>` or `service:<code>`. A user is named by public id, as is every id of a
-            kind the API
+        actor (str): `agent:<id>`, `user:<id>`, `serviceaccount:<id>` or `service:<code>`. A user is named by public id,
+            as is every id of a kind the API
             names by public id (an id of a row that is gone, or no longer visible, reads `unknown`).
         at (datetime.datetime):
         attrs (AuditEventAttrs): Identifier-typed attributes (ids, hosts, codes, integers) only.

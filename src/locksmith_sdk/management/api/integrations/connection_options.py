@@ -10,17 +10,26 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.choice_list import ChoiceList
 from ...models.problem import Problem
-from ...types import Response
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     connection_id: str,
     field: str,
+    *,
+    repository: str | Unset = UNSET,
 ) -> dict[str, Any]:
+
+    params: dict[str, Any] = {}
+
+    params["repository"] = repository
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
     _kwargs: dict[str, Any] = {
         "method": "get",
         "url": f"/v1/connections/{path_segment(connection_id)}/options/{path_segment(field)}",
+        "params": params,
     }
 
     return _kwargs
@@ -76,12 +85,15 @@ def sync_detailed(
     field: str,
     *,
     client: AuthenticatedClient,
+    repository: str | Unset = UNSET,
 ) -> Response[ChoiceList | Problem]:
-    """List what a sync's target field may name, through the connection (those who manage the project)
+    """List what a sync's target field or a service account's trust may name, through the connection (those
+    who manage the project)
 
     Args:
         connection_id (str):
         field (str):
+        repository (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -94,6 +106,7 @@ def sync_detailed(
     kwargs = _get_kwargs(
         connection_id=connection_id,
         field=field,
+        repository=repository,
     )
 
     response = client.get_httpx_client().request(
@@ -108,12 +121,15 @@ def sync(
     field: str,
     *,
     client: AuthenticatedClient,
+    repository: str | Unset = UNSET,
 ) -> ChoiceList | Problem | None:
-    """List what a sync's target field may name, through the connection (those who manage the project)
+    """List what a sync's target field or a service account's trust may name, through the connection (those
+    who manage the project)
 
     Args:
         connection_id (str):
         field (str):
+        repository (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -127,6 +143,7 @@ def sync(
         connection_id=connection_id,
         field=field,
         client=client,
+        repository=repository,
     ).parsed
 
 
@@ -135,12 +152,15 @@ async def asyncio_detailed(
     field: str,
     *,
     client: AuthenticatedClient,
+    repository: str | Unset = UNSET,
 ) -> Response[ChoiceList | Problem]:
-    """List what a sync's target field may name, through the connection (those who manage the project)
+    """List what a sync's target field or a service account's trust may name, through the connection (those
+    who manage the project)
 
     Args:
         connection_id (str):
         field (str):
+        repository (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -153,6 +173,7 @@ async def asyncio_detailed(
     kwargs = _get_kwargs(
         connection_id=connection_id,
         field=field,
+        repository=repository,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -165,12 +186,15 @@ async def asyncio(
     field: str,
     *,
     client: AuthenticatedClient,
+    repository: str | Unset = UNSET,
 ) -> ChoiceList | Problem | None:
-    """List what a sync's target field may name, through the connection (those who manage the project)
+    """List what a sync's target field or a service account's trust may name, through the connection (those
+    who manage the project)
 
     Args:
         connection_id (str):
         field (str):
+        repository (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -185,5 +209,6 @@ async def asyncio(
             connection_id=connection_id,
             field=field,
             client=client,
+            repository=repository,
         )
     ).parsed

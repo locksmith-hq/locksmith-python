@@ -19,11 +19,18 @@ class Error:
     Attributes:
         error (str): A fixed slug, such as `no_grant` or `unauthenticated`
         request_id (str):
+        approval_id (str | Unset): For `approval_required` and `approval_denied`: the approval a person decides
+        approval_url (str | Unset): For `approval_required`: the console page where a person decides, when the gateway
+            knows it
+        message (str | Unset): What was refused and what to do next, in words
         reason (str | Unset): For `bad_request`: which check failed, a fixed slug
     """
 
     error: str
     request_id: str
+    approval_id: str | Unset = UNSET
+    approval_url: str | Unset = UNSET
+    message: str | Unset = UNSET
     reason: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -31,6 +38,12 @@ class Error:
         error = self.error
 
         request_id = self.request_id
+
+        approval_id = self.approval_id
+
+        approval_url = self.approval_url
+
+        message = self.message
 
         reason = self.reason
 
@@ -42,6 +55,12 @@ class Error:
                 "request_id": request_id,
             }
         )
+        if approval_id is not UNSET:
+            field_dict["approval_id"] = approval_id
+        if approval_url is not UNSET:
+            field_dict["approval_url"] = approval_url
+        if message is not UNSET:
+            field_dict["message"] = message
         if reason is not UNSET:
             field_dict["reason"] = reason
 
@@ -54,11 +73,20 @@ class Error:
 
         request_id = d.pop("request_id")
 
+        approval_id = d.pop("approval_id", UNSET)
+
+        approval_url = d.pop("approval_url", UNSET)
+
+        message = d.pop("message", UNSET)
+
         reason = d.pop("reason", UNSET)
 
         error = cls(
             error=error,
             request_id=request_id,
+            approval_id=approval_id,
+            approval_url=approval_url,
+            message=message,
             reason=reason,
         )
 

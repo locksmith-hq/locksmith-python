@@ -11,9 +11,6 @@ from typing_extensions import Self
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
-    from ..models.connection_update_check_scope_type_0 import (
-        ConnectionUpdateCheckScopeType0,
-    )
     from ..models.connection_update_config_type_0 import ConnectionUpdateConfigType0
     from ..models.connection_update_credentials_type_0 import (
         ConnectionUpdateCredentialsType0,
@@ -28,35 +25,20 @@ class ConnectionUpdate:
     """Only the fields given change; `config` and `credentials` are replaced as a whole.
 
     Attributes:
-        check_scope (ConnectionUpdateCheckScopeType0 | None | Unset): As for a new connection. Without it, a provider
-            that checks on a target is checked on the scope of the
-            connection's oldest sync.
         config (ConnectionUpdateConfigType0 | None | Unset):
         credentials (ConnectionUpdateCredentialsType0 | None | Unset):
         name (None | str | Unset):
     """
 
-    check_scope: ConnectionUpdateCheckScopeType0 | None | Unset = UNSET
     config: ConnectionUpdateConfigType0 | None | Unset = UNSET
     credentials: ConnectionUpdateCredentialsType0 | None | Unset = _attrs_field(default=UNSET, repr=False)
     name: None | str | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.connection_update_check_scope_type_0 import (
-            ConnectionUpdateCheckScopeType0,
-        )
         from ..models.connection_update_config_type_0 import ConnectionUpdateConfigType0
         from ..models.connection_update_credentials_type_0 import (
             ConnectionUpdateCredentialsType0,
         )
-
-        check_scope: dict[str, Any] | None | Unset
-        if isinstance(self.check_scope, Unset):
-            check_scope = UNSET
-        elif isinstance(self.check_scope, ConnectionUpdateCheckScopeType0):
-            check_scope = self.check_scope.to_dict()
-        else:
-            check_scope = self.check_scope
 
         config: dict[str, Any] | None | Unset
         if isinstance(self.config, Unset):
@@ -83,8 +65,6 @@ class ConnectionUpdate:
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if check_scope is not UNSET:
-            field_dict["check_scope"] = check_scope
         if config is not UNSET:
             field_dict["config"] = config
         if credentials is not UNSET:
@@ -96,32 +76,12 @@ class ConnectionUpdate:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
-        from ..models.connection_update_check_scope_type_0 import (
-            ConnectionUpdateCheckScopeType0,
-        )
         from ..models.connection_update_config_type_0 import ConnectionUpdateConfigType0
         from ..models.connection_update_credentials_type_0 import (
             ConnectionUpdateCredentialsType0,
         )
 
         d = dict(src_dict)
-
-        def _parse_check_scope(data: object) -> ConnectionUpdateCheckScopeType0 | None | Unset:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                check_scope_type_0 = ConnectionUpdateCheckScopeType0.from_dict(data)
-
-                return check_scope_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ConnectionUpdateCheckScopeType0 | None | Unset, data)
-
-        check_scope = _parse_check_scope(d.pop("check_scope", UNSET))
 
         def _parse_config(data: object) -> ConnectionUpdateConfigType0 | None | Unset:
             if data is None:
@@ -167,7 +127,6 @@ class ConnectionUpdate:
         name = _parse_name(d.pop("name", UNSET))
 
         connection_update = cls(
-            check_scope=check_scope,
             config=config,
             credentials=credentials,
             name=name,

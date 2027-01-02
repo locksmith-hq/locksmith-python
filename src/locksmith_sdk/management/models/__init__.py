@@ -4,13 +4,18 @@
 from .accept_invite import AcceptInvite
 from .accept_terms import AcceptTerms
 from .accepted_invite import AcceptedInvite
+from .access_answer import AccessAnswer
 from .access_change import AccessChange
 from .access_check import AccessCheck
+from .access_decision import AccessDecision
 from .access_grant import AccessGrant
 from .access_grant_list import AccessGrantList
 from .access_grant_patch import AccessGrantPatch
 from .access_preview import AccessPreview
 from .access_preview_request import AccessPreviewRequest
+from .access_request import AccessRequest
+from .access_request_state import AccessRequestState
+from .account_deletion import AccountDeletion
 from .account_event import AccountEvent
 from .account_event_attrs import AccountEventAttrs
 from .account_event_page import AccountEventPage
@@ -21,6 +26,7 @@ from .agent_block import AgentBlock
 from .agent_credential import AgentCredential
 from .agent_enrollment import AgentEnrollment
 from .agent_grant import AgentGrant
+from .agent_hooks import AgentHooks
 from .agent_kind import AgentKind
 from .agent_limits import AgentLimits
 from .agent_mcp_access import AgentMcpAccess
@@ -38,6 +44,11 @@ from .agent_type import AgentType
 from .announcement import Announcement
 from .announcement_list import AnnouncementList
 from .announcements_seen import AnnouncementsSeen
+from .api_key import ApiKey
+from .api_key_access import ApiKeyAccess
+from .api_key_settings import ApiKeySettings
+from .api_key_state import ApiKeyState
+from .approval_kind import ApprovalKind
 from .approval_state import ApprovalState
 from .approve_input import ApproveInput
 from .approve_scope import ApproveScope
@@ -52,11 +63,14 @@ from .audit_ledger_page_checkpoints_item import AuditLedgerPageCheckpointsItem
 from .audit_ledger_page_events_item import AuditLedgerPageEventsItem
 from .audit_status import AuditStatus
 from .audit_verify_run import AuditVerifyRun
+from .authenticator_setup import AuthenticatorSetup
 from .authority import Authority
 from .authority_list import AuthorityList
 from .authorize_request import AuthorizeRequest
 from .authorize_result import AuthorizeResult
 from .aws_role_setup import AwsRoleSetup
+from .aws_role_test import AwsRoleTest
+from .aws_role_tested import AwsRoleTested
 from .binding_kind import BindingKind
 from .binding_list import BindingList
 from .binding_source import BindingSource
@@ -66,7 +80,11 @@ from .block_duration import BlockDuration
 from .call_approval_list import CallApprovalList
 from .call_approval_view import CallApprovalView
 from .call_approval_view_preview import CallApprovalViewPreview
+from .call_body import CallBody
+from .call_header import CallHeader
 from .call_preview import CallPreview
+from .call_query import CallQuery
+from .caller_permissions import CallerPermissions
 from .category import Category
 from .certificate_list import CertificateList
 from .certificate_names import CertificateNames
@@ -74,6 +92,8 @@ from .channel import Channel
 from .choice import Choice
 from .choice_list import ChoiceList
 from .client_registration import ClientRegistration
+from .comparison import Comparison
+from .comparison_patch import ComparisonPatch
 from .condition_view import ConditionView
 from .connected_agent import ConnectedAgent
 from .connection import Connection
@@ -82,7 +102,6 @@ from .connection_credentials import ConnectionCredentials
 from .connection_list import ConnectionList
 from .connection_projects import ConnectionProjects
 from .connection_update import ConnectionUpdate
-from .connection_update_check_scope_type_0 import ConnectionUpdateCheckScopeType0
 from .connection_update_config_type_0 import ConnectionUpdateConfigType0
 from .connection_update_credentials_type_0 import ConnectionUpdateCredentialsType0
 from .consent import Consent
@@ -91,11 +110,20 @@ from .consent_current import ConsentCurrent
 from .consent_current_levels import ConsentCurrentLevels
 from .consent_environment import ConsentEnvironment
 from .consent_project import ConsentProject
+from .created_api_key import CreatedApiKey
 from .credential_ref import CredentialRef
+from .database_account import DatabaseAccount
 from .default_environment import DefaultEnvironment
 from .default_environments import DefaultEnvironments
 from .default_workspace import DefaultWorkspace
+from .delete_account import DeleteAccount
+from .deleted_org import DeletedOrg
+from .deleted_org_list import DeletedOrgList
+from .deletion_scheduled import DeletionScheduled
+from .deletion_workspace import DeletionWorkspace
 from .deny_input import DenyInput
+from .device import Device
+from .device_list import DeviceList
 from .diagnostic_log import DiagnosticLog
 from .diagnostic_log_attributes import DiagnosticLogAttributes
 from .diagnostic_log_page import DiagnosticLogPage
@@ -104,16 +132,34 @@ from .entered_code import EnteredCode
 from .entitlements import Entitlements
 from .entitlements_response import EntitlementsResponse
 from .environment import Environment
+from .environment_agent_limits import EnvironmentAgentLimits
+from .environment_comparison import EnvironmentComparison
 from .environment_patch import EnvironmentPatch
+from .export_left_out import ExportLeftOut
+from .export_state import ExportState
+from .exported_secret import ExportedSecret
+from .finding_confidence import FindingConfidence
+from .finding_decision import FindingDecision
+from .finding_reason import FindingReason
+from .finding_state import FindingState
+from .first_code import FirstCode
 from .flag_value import FlagValue
 from .flags_response import FlagsResponse
 from .flags_response_flags import FlagsResponseFlags
+from .found_api_key import FoundApiKey
+from .found_secret import FoundSecret
 from .gateway_binding import GatewayBinding
 from .gateway_binding_kind import GatewayBindingKind
 from .gateway_binding_list import GatewayBindingList
 from .gateway_binding_spec import GatewayBindingSpec
 from .gateway_binding_update import GatewayBindingUpdate
 from .gateway_binding_update_spec import GatewayBindingUpdateSpec
+from .gcp_access_setup import GcpAccessSetup
+from .gcp_access_test import GcpAccessTest
+from .gcp_access_tested import GcpAccessTested
+from .gcp_service_account_setup import GcpServiceAccountSetup
+from .git_change import GitChange
+from .git_update import GitUpdate
 from .github_app_setup_started import GithubAppSetupStarted
 from .github_app_status import GithubAppStatus
 from .github_app_view import GithubAppView
@@ -123,6 +169,14 @@ from .grant_max import GrantMax
 from .grant_mode import GrantMode
 from .grant_scope import GrantScope
 from .grant_target import GrantTarget
+from .held_action_type_0 import HeldActionType0
+from .held_action_type_0_kind import HeldActionType0Kind
+from .held_action_type_1 import HeldActionType1
+from .held_action_type_1_kind import HeldActionType1Kind
+from .held_action_type_2 import HeldActionType2
+from .held_action_type_2_kind import HeldActionType2Kind
+from .held_action_type_3 import HeldActionType3
+from .held_action_type_3_kind import HeldActionType3Kind
 from .hold import Hold
 from .hub_authorize_request import HubAuthorizeRequest
 from .hub_authorize_request_levels import HubAuthorizeRequestLevels
@@ -159,8 +213,13 @@ from .kms_key_version_list import KmsKeyVersionList
 from .kms_public_key import KmsPublicKey
 from .kms_verify_request import KmsVerifyRequest
 from .kms_verify_result import KmsVerifyResult
+from .kubernetes_cluster import KubernetesCluster
+from .kubernetes_cluster_list import KubernetesClusterList
+from .left_out import LeftOut
 from .level import Level
 from .limit_effect import LimitEffect
+from .limit_git import LimitGit
+from .limit_mcp import LimitMcp
 from .limit_per import LimitPer
 from .limit_rate import LimitRate
 from .limit_rule import LimitRule
@@ -168,19 +227,38 @@ from .limits import Limits
 from .limits_view import LimitsView
 from .limits_view_levels import LimitsViewLevels
 from .limits_view_production_levels import LimitsViewProductionLevels
+from .list_access_requests_for import ListAccessRequestsFor
+from .list_scan_findings_confidence import ListScanFindingsConfidence
+from .list_scan_findings_state import ListScanFindingsState
+from .live_updates import LiveUpdates
 from .login_method import LoginMethod
 from .mcp_access_map import McpAccessMap
+from .mcp_account import McpAccount
+from .mcp_account_agent import McpAccountAgent
+from .mcp_account_choice import McpAccountChoice
+from .mcp_account_list import McpAccountList
+from .mcp_account_patch import McpAccountPatch
+from .mcp_account_status import McpAccountStatus
 from .mcp_catalog import McpCatalog
 from .mcp_catalog_entry import McpCatalogEntry
+from .mcp_change_exception import McpChangeException
+from .mcp_change_exception_body import McpChangeExceptionBody
+from .mcp_change_policy import McpChangePolicy
+from .mcp_change_policy_body import McpChangePolicyBody
 from .mcp_client import McpClient
 from .mcp_default_access import McpDefaultAccess
 from .mcp_default_effect import McpDefaultEffect
 from .mcp_layer import McpLayer
+from .mcp_manual_client import McpManualClient
 from .mcp_map_agent import McpMapAgent
 from .mcp_map_cell import McpMapCell
+from .mcp_my_sign_in import McpMySignIn
+from .mcp_on_change import McpOnChange
+from .mcp_parameter_change import McpParameterChange
 from .mcp_probe import McpProbe
 from .mcp_probe_request import McpProbeRequest
 from .mcp_probe_tool import McpProbeTool
+from .mcp_publisher_proof import McpPublisherProof
 from .mcp_registry_list import McpRegistryList
 from .mcp_registry_server import McpRegistryServer
 from .mcp_rule import McpRule
@@ -204,17 +282,22 @@ from .member import Member
 from .member_detail import MemberDetail
 from .member_group import MemberGroup
 from .member_project import MemberProject
+from .more_time import MoreTime
+from .my_agent_token import MyAgentToken
 from .new_access_grant import NewAccessGrant
+from .new_access_request import NewAccessRequest
 from .new_agent import NewAgent
 from .new_agent_block import NewAgentBlock
 from .new_agent_grant import NewAgentGrant
 from .new_agent_pause import NewAgentPause
 from .new_agent_sign_in import NewAgentSignIn
+from .new_api_key import NewApiKey
+from .new_api_key_access import NewApiKeyAccess
+from .new_api_key_settings import NewApiKeySettings
 from .new_authority import NewAuthority
 from .new_avatar import NewAvatar
 from .new_certificate import NewCertificate
 from .new_connection import NewConnection
-from .new_connection_check_scope import NewConnectionCheckScope
 from .new_connection_config import NewConnectionConfig
 from .new_connection_credentials import NewConnectionCredentials
 from .new_default_environment import NewDefaultEnvironment
@@ -231,8 +314,12 @@ from .new_integration_credential import NewIntegrationCredential
 from .new_invite import NewInvite
 from .new_kms_grant import NewKmsGrant
 from .new_kms_key import NewKmsKey
+from .new_kubernetes_cluster import NewKubernetesCluster
+from .new_mcp_account_sign_in import NewMcpAccountSignIn
 from .new_mcp_rule_body import NewMcpRuleBody
 from .new_mcp_server import NewMcpServer
+from .new_mcp_sign_in import NewMcpSignIn
+from .new_my_agent_token import NewMyAgentToken
 from .new_notification_channels import NewNotificationChannels
 from .new_o_auth_flow import NewOAuthFlow
 from .new_org import NewOrg
@@ -240,14 +327,18 @@ from .new_org_icon import NewOrgIcon
 from .new_production_access import NewProductionAccess
 from .new_project import NewProject
 from .new_project_avatar import NewProjectAvatar
+from .new_scan_source import NewScanSource
 from .new_sealed_version import NewSealedVersion
 from .new_secret import NewSecret
 from .new_secret_version import NewSecretVersion
+from .new_service_account_api_key import NewServiceAccountApiKey
+from .new_service_account_grant import NewServiceAccountGrant
 from .new_share import NewShare
 from .new_subject import NewSubject
 from .new_sync import NewSync
 from .new_sync_scope import NewSyncScope
 from .new_workload_identity import NewWorkloadIdentity
+from .new_workspace_export import NewWorkspaceExport
 from .notification import Notification
 from .notification_channels import NotificationChannels
 from .notification_page import NotificationPage
@@ -266,12 +357,18 @@ from .opened_share import OpenedShare
 from .org import Org
 from .org_icon import OrgIcon
 from .org_role import OrgRole
+from .outlasting import Outlasting
+from .paged_access_request import PagedAccessRequest
+from .paged_access_request_items_item import PagedAccessRequestItemsItem
 from .paged_agent import PagedAgent
 from .paged_agent_approval import PagedAgentApproval
 from .paged_agent_approval_items_item import PagedAgentApprovalItemsItem
 from .paged_agent_grant import PagedAgentGrant
 from .paged_agent_grant_items_item import PagedAgentGrantItemsItem
 from .paged_agent_items_item import PagedAgentItemsItem
+from .paged_api_key import PagedApiKey
+from .paged_api_key_items_item import PagedApiKeyItemsItem
+from .paged_api_key_items_item_access import PagedApiKeyItemsItemAccess
 from .paged_environment import PagedEnvironment
 from .paged_environment_items_item import PagedEnvironmentItemsItem
 from .paged_invite import PagedInvite
@@ -284,10 +381,15 @@ from .paged_org_list_item import PagedOrgListItem
 from .paged_org_list_item_items_item import PagedOrgListItemItemsItem
 from .paged_project import PagedProject
 from .paged_project_items_item import PagedProjectItemsItem
+from .paged_scan_finding import PagedScanFinding
+from .paged_scan_finding_items_item import PagedScanFindingItemsItem
 from .paged_secret import PagedSecret
 from .paged_secret_items_item import PagedSecretItemsItem
+from .paged_service_account import PagedServiceAccount
+from .paged_service_account_items_item import PagedServiceAccountItemsItem
 from .paged_workload_identity import PagedWorkloadIdentity
 from .paged_workload_identity_items_item import PagedWorkloadIdentityItemsItem
+from .parameter_change_kind import ParameterChangeKind
 from .password_reset_done import PasswordResetDone
 from .password_reset_link import PasswordResetLink
 from .password_reset_request import PasswordResetRequest
@@ -323,24 +425,60 @@ from .provider_capabilities import ProviderCapabilities
 from .provider_field import ProviderField
 from .provider_info import ProviderInfo
 from .provider_list import ProviderList
+from .pull_secrets import PullSecrets
+from .pulled_secret import PulledSecret
+from .pulled_secrets import PulledSecrets
+from .read_secret import ReadSecret
+from .read_workspace_export import ReadWorkspaceExport
+from .recovery_codes import RecoveryCodes
 from .registered_client import RegisteredClient
+from .replace_api_key import ReplaceApiKey
+from .reported_finding import ReportedFinding
 from .requested import Requested
 from .requested_levels import RequestedLevels
+from .requested_secret import RequestedSecret
+from .requested_server import RequestedServer
 from .restriction import Restriction
 from .revocation import Revocation
 from .revoked_sessions import RevokedSessions
 from .rule_effect import RuleEffect
 from .rule_risk import RuleRisk
+from .run_phase import RunPhase
+from .scan_finding import ScanFinding
+from .scan_job import ScanJob
+from .scan_job_request import ScanJobRequest
+from .scan_report import ScanReport
+from .scan_reported import ScanReported
+from .scan_settings import ScanSettings
+from .scan_source import ScanSource
+from .scan_source_list import ScanSourceList
 from .seal_key import SealKey
+from .sealed_findings import SealedFindings
 from .secret import Secret
+from .secret_left_out import SecretLeftOut
 from .secret_usage import SecretUsage
 from .secret_usage_kind import SecretUsageKind
 from .secret_usages import SecretUsages
 from .secret_version import SecretVersion
 from .secret_version_list import SecretVersionList
+from .secret_write import SecretWrite
+from .secret_write_state import SecretWriteState
 from .server_auth import ServerAuth
 from .server_credential import ServerCredential
 from .server_status import ServerStatus
+from .service_account import ServiceAccount
+from .service_account_access import ServiceAccountAccess
+from .service_account_access_access import ServiceAccountAccessAccess
+from .service_account_grant import ServiceAccountGrant
+from .service_account_grants import ServiceAccountGrants
+from .service_account_key_token_request import ServiceAccountKeyTokenRequest
+from .service_account_name import ServiceAccountName
+from .service_account_read import ServiceAccountRead
+from .service_account_secrets import ServiceAccountSecrets
+from .service_account_token import ServiceAccountToken
+from .service_account_token_request import ServiceAccountTokenRequest
+from .service_account_trust import ServiceAccountTrust
+from .service_account_trusts import ServiceAccountTrusts
 from .session_state import SessionState
 from .session_used import SessionUsed
 from .set_limits import SetLimits
@@ -359,6 +497,7 @@ from .sign_in_rules_view import SignInRulesView
 from .sign_in_way import SignInWay
 from .slack_channel import SlackChannel
 from .source import Source
+from .stored_match import StoredMatch
 from .subject_kind import SubjectKind
 from .sync import Sync
 from .sync_last_report_type_0 import SyncLastReportType0
@@ -375,23 +514,40 @@ from .tool_review import ToolReview
 from .tool_risk import ToolRisk
 from .tool_rule import ToolRule
 from .tools_kind import ToolsKind
+from .trusted_type_0 import TrustedType0
+from .trusted_type_0_platform import TrustedType0Platform
+from .trusted_type_1 import TrustedType1
+from .trusted_type_1_platform import TrustedType1Platform
+from .trusted_type_2 import TrustedType2
+from .trusted_type_2_platform import TrustedType2Platform
+from .trusted_type_3 import TrustedType3
+from .trusted_type_3_claims import TrustedType3Claims
+from .trusted_type_3_platform import TrustedType3Platform
 from .usage import Usage
 from .user_input import UserInput
 from .workload_identity import WorkloadIdentity
 from .workload_token_request import WorkloadTokenRequest
+from .workspace_export import WorkspaceExport
+from .workspace_export_page import WorkspaceExportPage
+from .workspace_fate import WorkspaceFate
 from .workspace_holds import WorkspaceHolds
 
 __all__ = (
     "AcceptInvite",
     "AcceptTerms",
     "AcceptedInvite",
+    "AccessAnswer",
     "AccessChange",
     "AccessCheck",
+    "AccessDecision",
     "AccessGrant",
     "AccessGrantList",
     "AccessGrantPatch",
     "AccessPreview",
     "AccessPreviewRequest",
+    "AccessRequest",
+    "AccessRequestState",
+    "AccountDeletion",
     "AccountEvent",
     "AccountEventAttrs",
     "AccountEventPage",
@@ -402,6 +558,7 @@ __all__ = (
     "AgentCredential",
     "AgentEnrollment",
     "AgentGrant",
+    "AgentHooks",
     "AgentKind",
     "AgentLimits",
     "AgentMcpAccess",
@@ -419,6 +576,11 @@ __all__ = (
     "Announcement",
     "AnnouncementList",
     "AnnouncementsSeen",
+    "ApiKey",
+    "ApiKeyAccess",
+    "ApiKeySettings",
+    "ApiKeyState",
+    "ApprovalKind",
     "ApprovalState",
     "ApproveInput",
     "ApproveScope",
@@ -433,11 +595,14 @@ __all__ = (
     "AuditLedgerPageEventsItem",
     "AuditStatus",
     "AuditVerifyRun",
+    "AuthenticatorSetup",
     "Authority",
     "AuthorityList",
     "AuthorizeRequest",
     "AuthorizeResult",
     "AwsRoleSetup",
+    "AwsRoleTest",
+    "AwsRoleTested",
     "BindingKind",
     "BindingList",
     "BindingSource",
@@ -447,7 +612,11 @@ __all__ = (
     "CallApprovalList",
     "CallApprovalView",
     "CallApprovalViewPreview",
+    "CallBody",
+    "CallHeader",
     "CallPreview",
+    "CallQuery",
+    "CallerPermissions",
     "Category",
     "CertificateList",
     "CertificateNames",
@@ -455,6 +624,8 @@ __all__ = (
     "Choice",
     "ChoiceList",
     "ClientRegistration",
+    "Comparison",
+    "ComparisonPatch",
     "ConditionView",
     "ConnectedAgent",
     "Connection",
@@ -463,7 +634,6 @@ __all__ = (
     "ConnectionList",
     "ConnectionProjects",
     "ConnectionUpdate",
-    "ConnectionUpdateCheckScopeType0",
     "ConnectionUpdateConfigType0",
     "ConnectionUpdateCredentialsType0",
     "Consent",
@@ -472,11 +642,20 @@ __all__ = (
     "ConsentCurrentLevels",
     "ConsentEnvironment",
     "ConsentProject",
+    "CreatedApiKey",
     "CredentialRef",
+    "DatabaseAccount",
     "DefaultEnvironment",
     "DefaultEnvironments",
     "DefaultWorkspace",
+    "DeleteAccount",
+    "DeletedOrg",
+    "DeletedOrgList",
+    "DeletionScheduled",
+    "DeletionWorkspace",
     "DenyInput",
+    "Device",
+    "DeviceList",
     "DiagnosticLog",
     "DiagnosticLogAttributes",
     "DiagnosticLogPage",
@@ -485,16 +664,34 @@ __all__ = (
     "Entitlements",
     "EntitlementsResponse",
     "Environment",
+    "EnvironmentAgentLimits",
+    "EnvironmentComparison",
     "EnvironmentPatch",
+    "ExportLeftOut",
+    "ExportState",
+    "ExportedSecret",
+    "FindingConfidence",
+    "FindingDecision",
+    "FindingReason",
+    "FindingState",
+    "FirstCode",
     "FlagValue",
     "FlagsResponse",
     "FlagsResponseFlags",
+    "FoundApiKey",
+    "FoundSecret",
     "GatewayBinding",
     "GatewayBindingKind",
     "GatewayBindingList",
     "GatewayBindingSpec",
     "GatewayBindingUpdate",
     "GatewayBindingUpdateSpec",
+    "GcpAccessSetup",
+    "GcpAccessTest",
+    "GcpAccessTested",
+    "GcpServiceAccountSetup",
+    "GitChange",
+    "GitUpdate",
     "GithubAppSetupStarted",
     "GithubAppStatus",
     "GithubAppView",
@@ -504,6 +701,14 @@ __all__ = (
     "GrantMode",
     "GrantScope",
     "GrantTarget",
+    "HeldActionType0",
+    "HeldActionType0Kind",
+    "HeldActionType1",
+    "HeldActionType1Kind",
+    "HeldActionType2",
+    "HeldActionType2Kind",
+    "HeldActionType3",
+    "HeldActionType3Kind",
     "Hold",
     "HubAuthorizeRequest",
     "HubAuthorizeRequestLevels",
@@ -540,8 +745,13 @@ __all__ = (
     "KmsPublicKey",
     "KmsVerifyRequest",
     "KmsVerifyResult",
+    "KubernetesCluster",
+    "KubernetesClusterList",
+    "LeftOut",
     "Level",
     "LimitEffect",
+    "LimitGit",
+    "LimitMcp",
     "LimitPer",
     "LimitRate",
     "LimitRule",
@@ -549,19 +759,38 @@ __all__ = (
     "LimitsView",
     "LimitsViewLevels",
     "LimitsViewProductionLevels",
+    "ListAccessRequestsFor",
+    "ListScanFindingsConfidence",
+    "ListScanFindingsState",
+    "LiveUpdates",
     "LoginMethod",
     "McpAccessMap",
+    "McpAccount",
+    "McpAccountAgent",
+    "McpAccountChoice",
+    "McpAccountList",
+    "McpAccountPatch",
+    "McpAccountStatus",
     "McpCatalog",
     "McpCatalogEntry",
+    "McpChangeException",
+    "McpChangeExceptionBody",
+    "McpChangePolicy",
+    "McpChangePolicyBody",
     "McpClient",
     "McpDefaultAccess",
     "McpDefaultEffect",
     "McpLayer",
+    "McpManualClient",
     "McpMapAgent",
     "McpMapCell",
+    "McpMySignIn",
+    "McpOnChange",
+    "McpParameterChange",
     "McpProbe",
     "McpProbeRequest",
     "McpProbeTool",
+    "McpPublisherProof",
     "McpRegistryList",
     "McpRegistryServer",
     "McpRule",
@@ -585,17 +814,22 @@ __all__ = (
     "MemberDetail",
     "MemberGroup",
     "MemberProject",
+    "MoreTime",
+    "MyAgentToken",
     "NewAccessGrant",
+    "NewAccessRequest",
     "NewAgent",
     "NewAgentBlock",
     "NewAgentGrant",
     "NewAgentPause",
     "NewAgentSignIn",
+    "NewApiKey",
+    "NewApiKeyAccess",
+    "NewApiKeySettings",
     "NewAuthority",
     "NewAvatar",
     "NewCertificate",
     "NewConnection",
-    "NewConnectionCheckScope",
     "NewConnectionConfig",
     "NewConnectionCredentials",
     "NewDefaultEnvironment",
@@ -612,8 +846,12 @@ __all__ = (
     "NewInvite",
     "NewKmsGrant",
     "NewKmsKey",
+    "NewKubernetesCluster",
+    "NewMcpAccountSignIn",
     "NewMcpRuleBody",
     "NewMcpServer",
+    "NewMcpSignIn",
+    "NewMyAgentToken",
     "NewNotificationChannels",
     "NewOAuthFlow",
     "NewOrg",
@@ -621,14 +859,18 @@ __all__ = (
     "NewProductionAccess",
     "NewProject",
     "NewProjectAvatar",
+    "NewScanSource",
     "NewSealedVersion",
     "NewSecret",
     "NewSecretVersion",
+    "NewServiceAccountApiKey",
+    "NewServiceAccountGrant",
     "NewShare",
     "NewSubject",
     "NewSync",
     "NewSyncScope",
     "NewWorkloadIdentity",
+    "NewWorkspaceExport",
     "Notification",
     "NotificationChannels",
     "NotificationPage",
@@ -647,12 +889,18 @@ __all__ = (
     "Org",
     "OrgIcon",
     "OrgRole",
+    "Outlasting",
+    "PagedAccessRequest",
+    "PagedAccessRequestItemsItem",
     "PagedAgent",
     "PagedAgentApproval",
     "PagedAgentApprovalItemsItem",
     "PagedAgentGrant",
     "PagedAgentGrantItemsItem",
     "PagedAgentItemsItem",
+    "PagedApiKey",
+    "PagedApiKeyItemsItem",
+    "PagedApiKeyItemsItemAccess",
     "PagedEnvironment",
     "PagedEnvironmentItemsItem",
     "PagedInvite",
@@ -665,10 +913,15 @@ __all__ = (
     "PagedOrgListItemItemsItem",
     "PagedProject",
     "PagedProjectItemsItem",
+    "PagedScanFinding",
+    "PagedScanFindingItemsItem",
     "PagedSecret",
     "PagedSecretItemsItem",
+    "PagedServiceAccount",
+    "PagedServiceAccountItemsItem",
     "PagedWorkloadIdentity",
     "PagedWorkloadIdentityItemsItem",
+    "ParameterChangeKind",
     "PasswordResetDone",
     "PasswordResetLink",
     "PasswordResetRequest",
@@ -704,24 +957,60 @@ __all__ = (
     "ProviderField",
     "ProviderInfo",
     "ProviderList",
+    "PullSecrets",
+    "PulledSecret",
+    "PulledSecrets",
+    "ReadSecret",
+    "ReadWorkspaceExport",
+    "RecoveryCodes",
     "RegisteredClient",
+    "ReplaceApiKey",
+    "ReportedFinding",
     "Requested",
     "RequestedLevels",
+    "RequestedSecret",
+    "RequestedServer",
     "Restriction",
     "Revocation",
     "RevokedSessions",
     "RuleEffect",
     "RuleRisk",
+    "RunPhase",
+    "ScanFinding",
+    "ScanJob",
+    "ScanJobRequest",
+    "ScanReport",
+    "ScanReported",
+    "ScanSettings",
+    "ScanSource",
+    "ScanSourceList",
     "SealKey",
+    "SealedFindings",
     "Secret",
+    "SecretLeftOut",
     "SecretUsage",
     "SecretUsageKind",
     "SecretUsages",
     "SecretVersion",
     "SecretVersionList",
+    "SecretWrite",
+    "SecretWriteState",
     "ServerAuth",
     "ServerCredential",
     "ServerStatus",
+    "ServiceAccount",
+    "ServiceAccountAccess",
+    "ServiceAccountAccessAccess",
+    "ServiceAccountGrant",
+    "ServiceAccountGrants",
+    "ServiceAccountKeyTokenRequest",
+    "ServiceAccountName",
+    "ServiceAccountRead",
+    "ServiceAccountSecrets",
+    "ServiceAccountToken",
+    "ServiceAccountTokenRequest",
+    "ServiceAccountTrust",
+    "ServiceAccountTrusts",
     "SessionState",
     "SessionUsed",
     "SetLimits",
@@ -740,6 +1029,7 @@ __all__ = (
     "SignInWay",
     "SlackChannel",
     "Source",
+    "StoredMatch",
     "SubjectKind",
     "Sync",
     "SyncLastReportType0",
@@ -756,9 +1046,21 @@ __all__ = (
     "ToolRisk",
     "ToolRule",
     "ToolsKind",
+    "TrustedType0",
+    "TrustedType0Platform",
+    "TrustedType1",
+    "TrustedType1Platform",
+    "TrustedType2",
+    "TrustedType2Platform",
+    "TrustedType3",
+    "TrustedType3Claims",
+    "TrustedType3Platform",
     "Usage",
     "UserInput",
     "WorkloadIdentity",
     "WorkloadTokenRequest",
+    "WorkspaceExport",
+    "WorkspaceExportPage",
+    "WorkspaceFate",
     "WorkspaceHolds",
 )

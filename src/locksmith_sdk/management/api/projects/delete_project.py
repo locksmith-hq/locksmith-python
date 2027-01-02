@@ -9,16 +9,25 @@ from locksmith_sdk._paths import path_segment
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.problem import Problem
-from ...types import Response
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     project_id: str,
+    *,
+    delete_secrets: bool | Unset = UNSET,
 ) -> dict[str, Any]:
+
+    params: dict[str, Any] = {}
+
+    params["delete_secrets"] = delete_secrets
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
     _kwargs: dict[str, Any] = {
         "method": "delete",
         "url": f"/v1/projects/{path_segment(project_id)}",
+        "params": params,
     }
 
     return _kwargs
@@ -82,11 +91,13 @@ def sync_detailed(
     project_id: str,
     *,
     client: AuthenticatedClient,
+    delete_secrets: bool | Unset = UNSET,
 ) -> Response[Any | Problem]:
     """Delete a project
 
     Args:
         project_id (str):
+        delete_secrets (bool | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -98,6 +109,7 @@ def sync_detailed(
 
     kwargs = _get_kwargs(
         project_id=project_id,
+        delete_secrets=delete_secrets,
     )
 
     response = client.get_httpx_client().request(
@@ -111,11 +123,13 @@ def sync(
     project_id: str,
     *,
     client: AuthenticatedClient,
+    delete_secrets: bool | Unset = UNSET,
 ) -> Any | Problem | None:
     """Delete a project
 
     Args:
         project_id (str):
+        delete_secrets (bool | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -128,6 +142,7 @@ def sync(
     return sync_detailed(
         project_id=project_id,
         client=client,
+        delete_secrets=delete_secrets,
     ).parsed
 
 
@@ -135,11 +150,13 @@ async def asyncio_detailed(
     project_id: str,
     *,
     client: AuthenticatedClient,
+    delete_secrets: bool | Unset = UNSET,
 ) -> Response[Any | Problem]:
     """Delete a project
 
     Args:
         project_id (str):
+        delete_secrets (bool | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -151,6 +168,7 @@ async def asyncio_detailed(
 
     kwargs = _get_kwargs(
         project_id=project_id,
+        delete_secrets=delete_secrets,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -162,11 +180,13 @@ async def asyncio(
     project_id: str,
     *,
     client: AuthenticatedClient,
+    delete_secrets: bool | Unset = UNSET,
 ) -> Any | Problem | None:
     """Delete a project
 
     Args:
         project_id (str):
+        delete_secrets (bool | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -180,5 +200,6 @@ async def asyncio(
         await asyncio_detailed(
             project_id=project_id,
             client=client,
+            delete_secrets=delete_secrets,
         )
     ).parsed

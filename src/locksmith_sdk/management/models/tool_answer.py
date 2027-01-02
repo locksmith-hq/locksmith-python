@@ -18,6 +18,9 @@ class ToolAnswer:
     """
     Attributes:
         decision (McpToolDecision): What an agent gets on one tool.
+        held_for_change (bool): The tool changed since its review and the server holds this agent's calls for it
+            (`when_tool_changes`): without
+            that the answer would be another.
         name (str):
         reason (None | str): Why: `default` when the server's default access decided an allowed or approved tool; for a
             hidden tool,
@@ -26,6 +29,7 @@ class ToolAnswer:
     """
 
     decision: McpToolDecision
+    held_for_change: bool
     name: str
     reason: None | str
     rule_id: None | str
@@ -33,6 +37,8 @@ class ToolAnswer:
 
     def to_dict(self) -> dict[str, Any]:
         decision = self.decision.value
+
+        held_for_change = self.held_for_change
 
         name = self.name
 
@@ -47,6 +53,7 @@ class ToolAnswer:
         field_dict.update(
             {
                 "decision": decision,
+                "held_for_change": held_for_change,
                 "name": name,
                 "reason": reason,
                 "rule_id": rule_id,
@@ -59,6 +66,8 @@ class ToolAnswer:
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
         decision = McpToolDecision(d.pop("decision"))
+
+        held_for_change = d.pop("held_for_change")
 
         name = d.pop("name")
 
@@ -78,6 +87,7 @@ class ToolAnswer:
 
         tool_answer = cls(
             decision=decision,
+            held_for_change=held_for_change,
             name=name,
             reason=reason,
             rule_id=rule_id,

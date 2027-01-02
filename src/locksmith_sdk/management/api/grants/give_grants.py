@@ -97,6 +97,9 @@ def sync_detailed(
     (for a project, environments too). All or nothing: if one grant is refused, nothing is given. Each
     grant is its own ledger event. An agent that already holds relay use of a key is left as it is
     (`unchanged`); a user's grant or an agent's environment or project grant given again is replaced.
+    What the caller may use only because it was given to them, they give an agent identity for as long
+    as they have it: the grant stops working when their own access ends. It never replaces an
+    environment or project grant that lasts (`unchanged`).
 
     Args:
         body (NewGrants):
@@ -131,6 +134,9 @@ def sync(
     (for a project, environments too). All or nothing: if one grant is refused, nothing is given. Each
     grant is its own ledger event. An agent that already holds relay use of a key is left as it is
     (`unchanged`); a user's grant or an agent's environment or project grant given again is replaced.
+    What the caller may use only because it was given to them, they give an agent identity for as long
+    as they have it: the grant stops working when their own access ends. It never replaces an
+    environment or project grant that lasts (`unchanged`).
 
     Args:
         body (NewGrants):
@@ -160,6 +166,9 @@ async def asyncio_detailed(
     (for a project, environments too). All or nothing: if one grant is refused, nothing is given. Each
     grant is its own ledger event. An agent that already holds relay use of a key is left as it is
     (`unchanged`); a user's grant or an agent's environment or project grant given again is replaced.
+    What the caller may use only because it was given to them, they give an agent identity for as long
+    as they have it: the grant stops working when their own access ends. It never replaces an
+    environment or project grant that lasts (`unchanged`).
 
     Args:
         body (NewGrants):
@@ -192,6 +201,9 @@ async def asyncio(
     (for a project, environments too). All or nothing: if one grant is refused, nothing is given. Each
     grant is its own ledger event. An agent that already holds relay use of a key is left as it is
     (`unchanged`); a user's grant or an agent's environment or project grant given again is replaced.
+    What the caller may use only because it was given to them, they give an agent identity for as long
+    as they have it: the grant stops working when their own access ends. It never replaces an
+    environment or project grant that lasts (`unchanged`).
 
     Args:
         body (NewGrants):

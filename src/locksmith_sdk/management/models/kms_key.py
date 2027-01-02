@@ -28,7 +28,8 @@ class KmsKey:
         operations (list[str]): The operations this spec supports; a grant gives an agent some of them.
         primary_version (int): The version that encrypts, signs and MACs. Starts at 1.
         project_id (str):
-        spec (str): `aes-256-gcm`, `hmac-sha-256`, `x-wing`, `ml-dsa-65`, `ml-dsa-87`, `ed25519+ml-dsa-65` or `ed25519`.
+        spec (str): `aes-256-gcm`, `hmac-sha-256`, `x-wing`, `ml-dsa-65`, `ml-dsa-87`, `ed25519+ml-dsa-65`, `ed25519`,
+            `ecdsa-p256` or `rsa-3072`.
         state (str): `enabled`, `disabled` or `pending_deletion`.
         updated_at (datetime.datetime):
         usage (str): `encrypt_decrypt`, `mac` or `sign_verify`.

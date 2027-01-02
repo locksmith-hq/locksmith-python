@@ -25,7 +25,7 @@ class Hold:
         stops (list[str]): What it stops: `changes`, `agents`, `relay`, or a name a feature checks.
     """
 
-    key: str
+    key: str = _attrs_field(repr=False)
     placed_at: datetime.datetime
     placed_by: str
     reason: str
