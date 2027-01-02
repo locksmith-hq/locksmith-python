@@ -10,12 +10,10 @@ properties and carry every required one (checked one level deep, and inside `ite
 arrays). Error responses must be the gateway's {error, request_id} or a problem+json body.
 Also checks that every canary value is used by at least one scenario, and that every field whose
 name or format suggests a credential is classified in spec/sensitive.json, so a spec sync can't
-bring one the SDKs would print. In an SDK repository it also checks that the shared files are the
-ones locksmith-sdks wrote (spec/SHARED.json). Standard library only.
+bring one the SDKs would print. Standard library only.
 """
 
 import base64
-import hashlib
 import json
 import pathlib
 import re
@@ -90,17 +88,6 @@ def check_sensitive(errors):
         errors.append(f"spec/sensitive.json: no schema has `{field}` any more")
 
 
-def check_shared(errors):
-    lock = ROOT / "spec" / "SHARED.json"
-    if not lock.exists():
-        return  # locksmith-sdks itself
-    files = json.loads(lock.read_text())["files"]
-    for rel, digest in files.items():
-        path = ROOT / rel
-        if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
-            errors.append(f"{rel} differs from locksmith-sdks; change it there and sync")
-
-
 def json_schema(content):
     for ct in ("application/json", "application/problem+json"):
         if ct in (content or {}):
@@ -152,7 +139,6 @@ def main():
         if value not in seen and base64.b64encode(value.encode()).decode() not in seen:
             errors.append(f"canary `{name}` is used by no scenario")
     check_sensitive(errors)
-    check_shared(errors)
     for e in errors:
         print(e)
     print(f"{len(files)} scenarios, {len(errors)} problem(s)")

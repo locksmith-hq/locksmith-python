@@ -91,8 +91,8 @@ def sync_detailed(
     client: AuthenticatedClient,
     body: NewConnection,
 ) -> Response[Connection | Problem]:
-    """Connect the workspace or one project to another system (those who manage the project; for every
-    project, owners and admins)
+    """Connect the workspace or one project to another system (those who manage the project; with no
+    project or for every project, owners and admins)
 
     Args:
         body (NewConnection):
@@ -121,8 +121,8 @@ def sync(
     client: AuthenticatedClient,
     body: NewConnection,
 ) -> Connection | Problem | None:
-    """Connect the workspace or one project to another system (those who manage the project; for every
-    project, owners and admins)
+    """Connect the workspace or one project to another system (those who manage the project; with no
+    project or for every project, owners and admins)
 
     Args:
         body (NewConnection):
@@ -146,8 +146,8 @@ async def asyncio_detailed(
     client: AuthenticatedClient,
     body: NewConnection,
 ) -> Response[Connection | Problem]:
-    """Connect the workspace or one project to another system (those who manage the project; for every
-    project, owners and admins)
+    """Connect the workspace or one project to another system (those who manage the project; with no
+    project or for every project, owners and admins)
 
     Args:
         body (NewConnection):
@@ -174,8 +174,8 @@ async def asyncio(
     client: AuthenticatedClient,
     body: NewConnection,
 ) -> Connection | Problem | None:
-    """Connect the workspace or one project to another system (those who manage the project; for every
-    project, owners and admins)
+    """Connect the workspace or one project to another system (those who manage the project; with no
+    project or for every project, owners and admins)
 
     Args:
         body (NewConnection):

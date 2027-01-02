@@ -93,8 +93,8 @@ def sync_detailed(
     """Email a code to finish signing in
 
      Sends a new code unless this sign-in is proven already. A new code makes the one before it stop
-    working. One code every 30 seconds per sign-in and 5 an hour per user at most (`429`); `503` when
-    this Locksmith cannot send email.
+    working. One code every 30 seconds per sign-in and 5 an hour per user at most (`429`); `409` when
+    the codes come from an authenticator app; `503` when this Locksmith cannot send email.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -120,8 +120,8 @@ def sync(
     """Email a code to finish signing in
 
      Sends a new code unless this sign-in is proven already. A new code makes the one before it stop
-    working. One code every 30 seconds per sign-in and 5 an hour per user at most (`429`); `503` when
-    this Locksmith cannot send email.
+    working. One code every 30 seconds per sign-in and 5 an hour per user at most (`429`); `409` when
+    the codes come from an authenticator app; `503` when this Locksmith cannot send email.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -143,8 +143,8 @@ async def asyncio_detailed(
     """Email a code to finish signing in
 
      Sends a new code unless this sign-in is proven already. A new code makes the one before it stop
-    working. One code every 30 seconds per sign-in and 5 an hour per user at most (`429`); `503` when
-    this Locksmith cannot send email.
+    working. One code every 30 seconds per sign-in and 5 an hour per user at most (`429`); `409` when
+    the codes come from an authenticator app; `503` when this Locksmith cannot send email.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -168,8 +168,8 @@ async def asyncio(
     """Email a code to finish signing in
 
      Sends a new code unless this sign-in is proven already. A new code makes the one before it stop
-    working. One code every 30 seconds per sign-in and 5 an hour per user at most (`429`); `503` when
-    this Locksmith cannot send email.
+    working. One code every 30 seconds per sign-in and 5 an hour per user at most (`429`); `409` when
+    the codes come from an authenticator app; `503` when this Locksmith cannot send email.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

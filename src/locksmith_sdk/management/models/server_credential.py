@@ -19,14 +19,18 @@ class ServerCredential:
 
     Attributes:
         auth (ServerAuth):
+        flow_id (None | str | Unset): Required for `oauth`: the caller's finished sign-in to this address (`POST
+            /v1/mcp-servers/oauth-flows`). It
+            becomes their own account there.
         header (None | str | Unset): Defaults to the catalog entry's, or `Authorization`.
         secret_id (None | str | Unset): Required for `secret_header`; a secret that no gateway binding and no other
             server uses.
-        secret_version (int | None | Unset): Defaults to 1.
+        secret_version (int | None | Unset): Leave out to always use the secret's newest version.
         template (None | str | Unset): Defaults to the catalog entry's, or `Bearer {secret}`.
     """
 
     auth: ServerAuth
+    flow_id: None | str | Unset = UNSET
     header: None | str | Unset = UNSET
     secret_id: None | str | Unset = UNSET
     secret_version: int | None | Unset = UNSET
@@ -34,6 +38,12 @@ class ServerCredential:
 
     def to_dict(self) -> dict[str, Any]:
         auth = self.auth.value
+
+        flow_id: None | str | Unset
+        if isinstance(self.flow_id, Unset):
+            flow_id = UNSET
+        else:
+            flow_id = self.flow_id
 
         header: None | str | Unset
         if isinstance(self.header, Unset):
@@ -66,6 +76,8 @@ class ServerCredential:
                 "auth": auth,
             }
         )
+        if flow_id is not UNSET:
+            field_dict["flow_id"] = flow_id
         if header is not UNSET:
             field_dict["header"] = header
         if secret_id is not UNSET:
@@ -81,6 +93,15 @@ class ServerCredential:
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
         auth = ServerAuth(d.pop("auth"))
+
+        def _parse_flow_id(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        flow_id = _parse_flow_id(d.pop("flow_id", UNSET))
 
         def _parse_header(data: object) -> None | str | Unset:
             if data is None:
@@ -120,6 +141,7 @@ class ServerCredential:
 
         server_credential = cls(
             auth=auth,
+            flow_id=flow_id,
             header=header,
             secret_id=secret_id,
             secret_version=secret_version,

@@ -95,7 +95,8 @@ def sync_detailed(
      Like `POST /v1/me/sign-in-code`, but sends a code even when this sign-in is proven: a change that
     answers `403` step-up-required (restoring a project to an earlier moment, say) wants a code entered
     in the last 10 minutes. Enter it with `POST /v1/me/sign-in-code/verify`, then try the change again.
-    `proven` in the answer is false until then. The same limits apply (`429`, `503`).
+    `proven` in the answer is false until then. The same limits apply (`429`, `503`), and `409` when the
+    codes come from an authenticator app: enter its code instead.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -123,7 +124,8 @@ def sync(
      Like `POST /v1/me/sign-in-code`, but sends a code even when this sign-in is proven: a change that
     answers `403` step-up-required (restoring a project to an earlier moment, say) wants a code entered
     in the last 10 minutes. Enter it with `POST /v1/me/sign-in-code/verify`, then try the change again.
-    `proven` in the answer is false until then. The same limits apply (`429`, `503`).
+    `proven` in the answer is false until then. The same limits apply (`429`, `503`), and `409` when the
+    codes come from an authenticator app: enter its code instead.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -147,7 +149,8 @@ async def asyncio_detailed(
      Like `POST /v1/me/sign-in-code`, but sends a code even when this sign-in is proven: a change that
     answers `403` step-up-required (restoring a project to an earlier moment, say) wants a code entered
     in the last 10 minutes. Enter it with `POST /v1/me/sign-in-code/verify`, then try the change again.
-    `proven` in the answer is false until then. The same limits apply (`429`, `503`).
+    `proven` in the answer is false until then. The same limits apply (`429`, `503`), and `409` when the
+    codes come from an authenticator app: enter its code instead.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -173,7 +176,8 @@ async def asyncio(
      Like `POST /v1/me/sign-in-code`, but sends a code even when this sign-in is proven: a change that
     answers `403` step-up-required (restoring a project to an earlier moment, say) wants a code entered
     in the last 10 minutes. Enter it with `POST /v1/me/sign-in-code/verify`, then try the change again.
-    `proven` in the answer is false until then. The same limits apply (`429`, `503`).
+    `proven` in the answer is false until then. The same limits apply (`429`, `503`), and `409` when the
+    codes come from an authenticator app: enter its code instead.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

@@ -31,6 +31,9 @@ class McpRule:
             allow carves tools out of it.
         id (str):
         reason (None | str):
+        request_id (None | str): The access request that gave it. Such a rule is read last: it opens what no other rule
+            and no default decided,
+            for its agent or user alone.
         risk_max (None | RuleRisk):
         server_id (str):
         subject_id (None | str): The person, group, project or agent; `null` for the kinds that name none.
@@ -46,6 +49,7 @@ class McpRule:
     guardrail: bool
     id: str
     reason: None | str
+    request_id: None | str
     risk_max: None | RuleRisk
     server_id: str
     subject_id: None | str
@@ -75,6 +79,9 @@ class McpRule:
         reason: None | str
         reason = self.reason
 
+        request_id: None | str
+        request_id = self.request_id
+
         risk_max: None | str
         if isinstance(self.risk_max, RuleRisk):
             risk_max = self.risk_max.value
@@ -103,6 +110,7 @@ class McpRule:
                 "guardrail": guardrail,
                 "id": id,
                 "reason": reason,
+                "request_id": request_id,
                 "risk_max": risk_max,
                 "server_id": server_id,
                 "subject_id": subject_id,
@@ -154,6 +162,13 @@ class McpRule:
 
         reason = _parse_reason(d.pop("reason"))
 
+        def _parse_request_id(data: object) -> None | str:
+            if data is None:
+                return data
+            return cast(None | str, data)
+
+        request_id = _parse_request_id(d.pop("request_id"))
+
         def _parse_risk_max(data: object) -> None | RuleRisk:
             if data is None:
                 return data
@@ -192,6 +207,7 @@ class McpRule:
             guardrail=guardrail,
             id=id,
             reason=reason,
+            request_id=request_id,
             risk_max=risk_max,
             server_id=server_id,
             subject_id=subject_id,

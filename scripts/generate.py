@@ -5,9 +5,10 @@
     uv run python scripts/generate.py --check  # fail if the committed code differs from a fresh run
 
 openapi-python-client (pinned below) turns each OpenAPI 3.1 document into a package of attrs models and one
-module per operation. It handles both documents as they are, so there is no pre-processing of the spec. After
-it runs, this script makes a few small, mechanical changes to its output and then formats it with the
-project's ruff:
+module per operation. Before it runs, `name_inline_maps` gives a name to the one construct it cannot read
+where it stands, and a warning from it fails the run, because it leaves out what it warns about. After it
+runs, this script makes a few small, mechanical changes to its output and then formats it with the project's
+ruff:
 
 1. `typing.Self` is imported from `typing_extensions`, and `enum.StrEnum` becomes `(str, Enum)` (the
    generated classes already define `__str__`), so the code runs on Python 3.10; the generator's own output
@@ -35,6 +36,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any
 
 GENERATOR = "openapi-python-client==0.29.1"
 ROOT = Path(__file__).resolve().parent.parent
@@ -130,8 +132,29 @@ def fix_client(text: str) -> str:
     return text
 
 
+def name_inline_maps(document: dict[str, Any]) -> None:
+    """Moves a map written out inside a `oneOf` arm to a schema of its own, named as the generator would.
+
+    The generator reads such an arm twice, refuses the map's model as a duplicate and drops the whole arm.
+    """
+    schemas = document["components"]["schemas"]
+    named = {}
+    for name, schema in schemas.items():
+        for i, arm in enumerate(schema.get("oneOf", [])):
+            for prop, value in arm.get("properties", {}).items():
+                if "additionalProperties" in value:
+                    title = f"{name}Type{i}{prop.title()}"
+                    named[title] = value
+                    arm["properties"][prop] = {"$ref": f"#/components/schemas/{title}"}
+    schemas.update(named)
+
+
 def generate(spec: str, out: Path) -> None:
     with tempfile.TemporaryDirectory() as tmp:
+        document = json.loads((SPEC / spec).read_text())
+        name_inline_maps(document)
+        source = Path(tmp) / spec
+        source.write_text(json.dumps(document))
         dest = Path(tmp) / "pkg"
         run(
             [
@@ -143,7 +166,8 @@ def generate(spec: str, out: Path) -> None:
                 "openapi-python-client",
                 "generate",
                 "--path",
-                str(SPEC / spec),
+                str(source),
+                "--fail-on-warning",
                 "--meta",
                 "none",
                 "--config",

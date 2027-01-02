@@ -10,6 +10,8 @@ from attrs import field as _attrs_field
 from dateutil.parser import isoparse
 from typing_extensions import Self
 
+from ..models.live_updates import LiveUpdates
+
 if TYPE_CHECKING:
     from ..models.login_method import LoginMethod
     from ..models.sign_in_way import SignInWay
@@ -34,6 +36,7 @@ class Me:
         email (None | str): From the sign-in provider; read-only. Null when the issuer gave none.
         email_verified (bool):
         issuer (str): The issuer that vouched for the user (its URL).
+        live_updates (LiveUpdates | None):
         login (LoginMethod): How the user signed in, for display.
         max_created_workspaces (int | None): The most workspaces the user may create (`LOCKSMITH_MAX_OWNED_WORKSPACES`);
             null when nothing limits it.
@@ -58,6 +61,7 @@ class Me:
     email: None | str
     email_verified: bool
     issuer: str
+    live_updates: LiveUpdates | None
     login: LoginMethod
     max_created_workspaces: int | None
     sign_in_methods: list[SignInWay]
@@ -87,6 +91,12 @@ class Me:
         email_verified = self.email_verified
 
         issuer = self.issuer
+
+        live_updates: None | str
+        if isinstance(self.live_updates, LiveUpdates):
+            live_updates = self.live_updates.value
+        else:
+            live_updates = self.live_updates
 
         login = self.login.to_dict()
 
@@ -125,6 +135,7 @@ class Me:
                 "email": email,
                 "email_verified": email_verified,
                 "issuer": issuer,
+                "live_updates": live_updates,
                 "login": login,
                 "max_created_workspaces": max_created_workspaces,
                 "sign_in_methods": sign_in_methods,
@@ -173,6 +184,21 @@ class Me:
         email_verified = d.pop("email_verified")
 
         issuer = d.pop("issuer")
+
+        def _parse_live_updates(data: object) -> LiveUpdates | None:
+            if data is None:
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                live_updates_type_0 = LiveUpdates(data)
+
+                return live_updates_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(LiveUpdates | None, data)
+
+        live_updates = _parse_live_updates(d.pop("live_updates"))
 
         login = LoginMethod.from_dict(d.pop("login"))
 
@@ -231,6 +257,7 @@ class Me:
             email=email,
             email_verified=email_verified,
             issuer=issuer,
+            live_updates=live_updates,
             login=login,
             max_created_workspaces=max_created_workspaces,
             sign_in_methods=sign_in_methods,

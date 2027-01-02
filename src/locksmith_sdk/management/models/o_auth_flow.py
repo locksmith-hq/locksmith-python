@@ -21,8 +21,13 @@ class OAuthFlow:
         id (str):
         provider (str):
         status (str): `pending`, `done` or `failed`.
+        account_id (None | str | Unset): Once done, for a sign-in to a saved MCP server (provider `mcp`): the caller's
+            account there.
         credential_ref (None | str | Unset): Once done: the token set, for the connection's sign-in field
             (`{"credential_ref": ...}`).
+        install_url (None | str | Unset): Once done, for an MCP server signed in to with Locksmith's own app: where the
+            caller chooses what the app may
+            reach, such as a GitHub App's repositories.
         reason (None | str | Unset): Why it failed: `denied` (turned down at the provider), `expired`, `exchange` (the
             provider did not give a
             token), `seal`, `store`...
@@ -31,7 +36,9 @@ class OAuthFlow:
     id: str
     provider: str
     status: str
+    account_id: None | str | Unset = UNSET
     credential_ref: None | str | Unset = UNSET
+    install_url: None | str | Unset = UNSET
     reason: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -42,11 +49,23 @@ class OAuthFlow:
 
         status = self.status
 
+        account_id: None | str | Unset
+        if isinstance(self.account_id, Unset):
+            account_id = UNSET
+        else:
+            account_id = self.account_id
+
         credential_ref: None | str | Unset
         if isinstance(self.credential_ref, Unset):
             credential_ref = UNSET
         else:
             credential_ref = self.credential_ref
+
+        install_url: None | str | Unset
+        if isinstance(self.install_url, Unset):
+            install_url = UNSET
+        else:
+            install_url = self.install_url
 
         reason: None | str | Unset
         if isinstance(self.reason, Unset):
@@ -63,8 +82,12 @@ class OAuthFlow:
                 "status": status,
             }
         )
+        if account_id is not UNSET:
+            field_dict["account_id"] = account_id
         if credential_ref is not UNSET:
             field_dict["credential_ref"] = credential_ref
+        if install_url is not UNSET:
+            field_dict["install_url"] = install_url
         if reason is not UNSET:
             field_dict["reason"] = reason
 
@@ -79,6 +102,15 @@ class OAuthFlow:
 
         status = d.pop("status")
 
+        def _parse_account_id(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        account_id = _parse_account_id(d.pop("account_id", UNSET))
+
         def _parse_credential_ref(data: object) -> None | str | Unset:
             if data is None:
                 return data
@@ -87,6 +119,15 @@ class OAuthFlow:
             return cast(None | str | Unset, data)
 
         credential_ref = _parse_credential_ref(d.pop("credential_ref", UNSET))
+
+        def _parse_install_url(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        install_url = _parse_install_url(d.pop("install_url", UNSET))
 
         def _parse_reason(data: object) -> None | str | Unset:
             if data is None:
@@ -101,7 +142,9 @@ class OAuthFlow:
             id=id,
             provider=provider,
             status=status,
+            account_id=account_id,
             credential_ref=credential_ref,
+            install_url=install_url,
             reason=reason,
         )
 

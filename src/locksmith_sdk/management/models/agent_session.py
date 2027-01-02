@@ -21,18 +21,21 @@ T = TypeVar("T", bound="AgentSession")
 
 @_attrs_define
 class AgentSession:
-    """One agent session: one connection, from the sign-in or token that opened it through every refresh. Live, or ended
-    in the last day.
+    """One agent session: one conversation of the agent, however often it signed in or started again. Live, or ended in the
+    last day.
 
         Attributes:
             agent_id (str):
             agent_name (str):
+            blocked (bool): It is live, but its agent (or its person's agents) is blocked for now: the gateway refuses it
+                until the block
+                ends.
             calls (int): Calls the gateway counted in this session.
-            credential_kind (None | str): How the agent proved who it is for this connection: `secret`, `oauth`, `workload`,
-                `platform` or
-                `public_key`. `null` for a session the gateway saw before its token was recorded.
-            ended_at (datetime.datetime | None): When it was revoked, or when its token expired; `null` while live.
-            expires_at (datetime.datetime): When the session's newest token expires; a refresh moves it on.
+            conversation (None | str): The agent's own id of the conversation, the same as in its recordings. `null` when
+                the agent did not say it:
+                then this is what it did with one token.
+            ended_at (datetime.datetime | None): When it was revoked, or last used when it is not live any more; `null`
+                while live.
             id (str): The session's public id (`se_` and 14 characters).
             ip (None | str): The caller's address on the last call. `null` unless the reader is a workspace owner or
                 admin.
@@ -48,10 +51,10 @@ class AgentSession:
 
     agent_id: str
     agent_name: str
+    blocked: bool
     calls: int
-    credential_kind: None | str
+    conversation: None | str
     ended_at: datetime.datetime | None
-    expires_at: datetime.datetime
     id: str
     ip: None | str
     last_seen_at: datetime.datetime
@@ -66,18 +69,18 @@ class AgentSession:
 
         agent_name = self.agent_name
 
+        blocked = self.blocked
+
         calls = self.calls
 
-        credential_kind: None | str
-        credential_kind = self.credential_kind
+        conversation: None | str
+        conversation = self.conversation
 
         ended_at: None | str
         if isinstance(self.ended_at, datetime.datetime):
             ended_at = self.ended_at.isoformat()
         else:
             ended_at = self.ended_at
-
-        expires_at = self.expires_at.isoformat()
 
         id = self.id
 
@@ -104,10 +107,10 @@ class AgentSession:
             {
                 "agent_id": agent_id,
                 "agent_name": agent_name,
+                "blocked": blocked,
                 "calls": calls,
-                "credential_kind": credential_kind,
+                "conversation": conversation,
                 "ended_at": ended_at,
-                "expires_at": expires_at,
                 "id": id,
                 "ip": ip,
                 "last_seen_at": last_seen_at,
@@ -129,14 +132,16 @@ class AgentSession:
 
         agent_name = d.pop("agent_name")
 
+        blocked = d.pop("blocked")
+
         calls = d.pop("calls")
 
-        def _parse_credential_kind(data: object) -> None | str:
+        def _parse_conversation(data: object) -> None | str:
             if data is None:
                 return data
             return cast(None | str, data)
 
-        credential_kind = _parse_credential_kind(d.pop("credential_kind"))
+        conversation = _parse_conversation(d.pop("conversation"))
 
         def _parse_ended_at(data: object) -> datetime.datetime | None:
             if data is None:
@@ -152,8 +157,6 @@ class AgentSession:
             return cast(datetime.datetime | None, data)
 
         ended_at = _parse_ended_at(d.pop("ended_at"))
-
-        expires_at = isoparse(d.pop("expires_at"))
 
         id = d.pop("id")
 
@@ -187,10 +190,10 @@ class AgentSession:
         agent_session = cls(
             agent_id=agent_id,
             agent_name=agent_name,
+            blocked=blocked,
             calls=calls,
-            credential_kind=credential_kind,
+            conversation=conversation,
             ended_at=ended_at,
-            expires_at=expires_at,
             id=id,
             ip=ip,
             last_seen_at=last_seen_at,

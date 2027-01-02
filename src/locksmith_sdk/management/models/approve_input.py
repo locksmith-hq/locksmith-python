@@ -19,11 +19,13 @@ class ApproveInput:
 
     Attributes:
         hours (int | None | Unset): For `rule`: 1 to 24 hours (default 1).
+        minutes (int | None | Unset): For `rule`, instead of `hours`: 15 to 1440 minutes.
         note (None | str | Unset):
         scope (ApproveScope | None | Unset):
     """
 
     hours: int | None | Unset = UNSET
+    minutes: int | None | Unset = UNSET
     note: None | str | Unset = UNSET
     scope: ApproveScope | None | Unset = UNSET
 
@@ -33,6 +35,12 @@ class ApproveInput:
             hours = UNSET
         else:
             hours = self.hours
+
+        minutes: int | None | Unset
+        if isinstance(self.minutes, Unset):
+            minutes = UNSET
+        else:
+            minutes = self.minutes
 
         note: None | str | Unset
         if isinstance(self.note, Unset):
@@ -53,6 +61,8 @@ class ApproveInput:
         field_dict.update({})
         if hours is not UNSET:
             field_dict["hours"] = hours
+        if minutes is not UNSET:
+            field_dict["minutes"] = minutes
         if note is not UNSET:
             field_dict["note"] = note
         if scope is not UNSET:
@@ -72,6 +82,15 @@ class ApproveInput:
             return cast(int | None | Unset, data)
 
         hours = _parse_hours(d.pop("hours", UNSET))
+
+        def _parse_minutes(data: object) -> int | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | None | Unset, data)
+
+        minutes = _parse_minutes(d.pop("minutes", UNSET))
 
         def _parse_note(data: object) -> None | str | Unset:
             if data is None:
@@ -101,6 +120,7 @@ class ApproveInput:
 
         approve_input = cls(
             hours=hours,
+            minutes=minutes,
             note=note,
             scope=scope,
         )

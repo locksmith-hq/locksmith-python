@@ -25,7 +25,8 @@ class GivenGrants:
         access_grants (list[AccessGrant]): Given to users (new or given again).
         agent_grants (list[AgentGrant]): Keys given to agents.
         scope_grants (list[AgentScopeGrant]): Whole environments and projects given to agents (new or given again).
-        unchanged (int): Agent and key pairs left as they were: the agent already held relay use of the key.
+        unchanged (int): Agent and target pairs left as they were: the agent already held relay use of the key, or a
+            grant of the environment or project that lasts longer than the caller could give.
     """
 
     access_grants: list[AccessGrant]

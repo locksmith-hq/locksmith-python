@@ -7,7 +7,6 @@ class ApprovalState(str, Enum):
     DENIED = "denied"
     EXPIRED = "expired"
     OPEN = "open"
-    WITHDRAWN = "withdrawn"
 
     def __str__(self) -> str:
         return str(self.value)

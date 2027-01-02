@@ -21,12 +21,14 @@ class Problem:
         status (int):
         title (str):
         type_ (str):
+        change_id (None | str | Unset): With `approval-required`: the change that waits (`chg_...`).
         detail (None | str | Unset):
     """
 
     status: int
     title: str
     type_: str
+    change_id: None | str | Unset = UNSET
     detail: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -36,6 +38,12 @@ class Problem:
         title = self.title
 
         type_ = self.type_
+
+        change_id: None | str | Unset
+        if isinstance(self.change_id, Unset):
+            change_id = UNSET
+        else:
+            change_id = self.change_id
 
         detail: None | str | Unset
         if isinstance(self.detail, Unset):
@@ -52,6 +60,8 @@ class Problem:
                 "type": type_,
             }
         )
+        if change_id is not UNSET:
+            field_dict["change_id"] = change_id
         if detail is not UNSET:
             field_dict["detail"] = detail
 
@@ -66,6 +76,15 @@ class Problem:
 
         type_ = d.pop("type")
 
+        def _parse_change_id(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        change_id = _parse_change_id(d.pop("change_id", UNSET))
+
         def _parse_detail(data: object) -> None | str | Unset:
             if data is None:
                 return data
@@ -79,6 +98,7 @@ class Problem:
             status=status,
             title=title,
             type_=type_,
+            change_id=change_id,
             detail=detail,
         )
 

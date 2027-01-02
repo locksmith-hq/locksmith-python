@@ -175,6 +175,21 @@ async def run_shared(scenario: str, agent: Any, seen: Seen) -> None:
             "role_arn",
             "req-400",
         )
+    elif scenario == "gcp-credentials":
+        creds = await call(agent.gcp_credentials(secret_id=SECRET_ID, duration_secs=900))
+        assert creds.access_token.reveal() == CANARY["gcp_token"]
+        assert creds.service_account == "deploy@example-project.iam.gserviceaccount.com"
+        assert creds.expires_at.isoformat() == "2099-01-01T00:15:00+00:00"
+        seen.add(creds, creds.access_token)
+    elif scenario == "approval-required":
+        request = (SECRET_ID, 3, "GET", "https://api.openai.com/v1/models")
+        err = await refused(lambda: agent.relay(*request))
+        assert (err.status, err.error) == (403, "approval_required")
+        assert err.detail == "A person must approve this call first."
+        assert err.approval_url == "https://locksmith.example.com/approvals/apv_orders"
+        # Asks for the most the gateway allows, 50.
+        assert await call(agent.approval_status(err.approval_id, wait_secs=60)) == "approved"
+        assert (await call(agent.relay(*request))).json() == {"data": []}
     elif scenario == "mcp-upstreams":
         assert await call(agent.list_mcp_upstreams()) == ["github", "linear"]
     elif scenario == "kms-encrypt":

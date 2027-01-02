@@ -44,6 +44,11 @@ def _parse_response(
 
         return response_400
 
+    if response.status_code == 401:
+        response_401 = OAuthErrorBody.from_dict(response.json())
+
+        return response_401
+
     if response.status_code == 404:
         response_404 = Problem.from_dict(response.json())
 
@@ -76,11 +81,15 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     body: OAuthTokenRequest,
 ) -> Response[OAuthErrorBody | OAuthToken | Problem]:
-    """Exchange a code, a refresh token or a workload authorization grant for an agent token
+    """Exchange a code, a refresh token, client credentials or a workload authorization grant for an agent
+    token
 
-     A workload authorization grant (`grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer`,
-    `assertion`, `resource`) is answered with `access_token`, `token_type`, `expires_in` and no refresh
-    token.
+     Client credentials (`grant_type=client_credentials`) are an agent's id and its enrollment secret, in
+    HTTP Basic or in the body: for an agent that runs without a user, through any standard OAuth client.
+    The answer has `access_token`, `token_type` and `expires_in`, and no refresh token: the client asks
+    again. A workload authorization grant (`grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer`,
+    `assertion`, `resource`) is answered the same way: `access_token`, `token_type`, `expires_in` and no
+    refresh token.
 
     Args:
         body (OAuthTokenRequest): The token request, sent as a form (RFC 6749) or as JSON (the
@@ -110,11 +119,15 @@ def sync(
     client: AuthenticatedClient | Client,
     body: OAuthTokenRequest,
 ) -> OAuthErrorBody | OAuthToken | Problem | None:
-    """Exchange a code, a refresh token or a workload authorization grant for an agent token
+    """Exchange a code, a refresh token, client credentials or a workload authorization grant for an agent
+    token
 
-     A workload authorization grant (`grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer`,
-    `assertion`, `resource`) is answered with `access_token`, `token_type`, `expires_in` and no refresh
-    token.
+     Client credentials (`grant_type=client_credentials`) are an agent's id and its enrollment secret, in
+    HTTP Basic or in the body: for an agent that runs without a user, through any standard OAuth client.
+    The answer has `access_token`, `token_type` and `expires_in`, and no refresh token: the client asks
+    again. A workload authorization grant (`grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer`,
+    `assertion`, `resource`) is answered the same way: `access_token`, `token_type`, `expires_in` and no
+    refresh token.
 
     Args:
         body (OAuthTokenRequest): The token request, sent as a form (RFC 6749) or as JSON (the
@@ -139,11 +152,15 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     body: OAuthTokenRequest,
 ) -> Response[OAuthErrorBody | OAuthToken | Problem]:
-    """Exchange a code, a refresh token or a workload authorization grant for an agent token
+    """Exchange a code, a refresh token, client credentials or a workload authorization grant for an agent
+    token
 
-     A workload authorization grant (`grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer`,
-    `assertion`, `resource`) is answered with `access_token`, `token_type`, `expires_in` and no refresh
-    token.
+     Client credentials (`grant_type=client_credentials`) are an agent's id and its enrollment secret, in
+    HTTP Basic or in the body: for an agent that runs without a user, through any standard OAuth client.
+    The answer has `access_token`, `token_type` and `expires_in`, and no refresh token: the client asks
+    again. A workload authorization grant (`grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer`,
+    `assertion`, `resource`) is answered the same way: `access_token`, `token_type`, `expires_in` and no
+    refresh token.
 
     Args:
         body (OAuthTokenRequest): The token request, sent as a form (RFC 6749) or as JSON (the
@@ -171,11 +188,15 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     body: OAuthTokenRequest,
 ) -> OAuthErrorBody | OAuthToken | Problem | None:
-    """Exchange a code, a refresh token or a workload authorization grant for an agent token
+    """Exchange a code, a refresh token, client credentials or a workload authorization grant for an agent
+    token
 
-     A workload authorization grant (`grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer`,
-    `assertion`, `resource`) is answered with `access_token`, `token_type`, `expires_in` and no refresh
-    token.
+     Client credentials (`grant_type=client_credentials`) are an agent's id and its enrollment secret, in
+    HTTP Basic or in the body: for an agent that runs without a user, through any standard OAuth client.
+    The answer has `access_token`, `token_type` and `expires_in`, and no refresh token: the client asks
+    again. A workload authorization grant (`grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer`,
+    `assertion`, `resource`) is answered the same way: `access_token`, `token_type`, `expires_in` and no
+    refresh token.
 
     Args:
         body (OAuthTokenRequest): The token request, sent as a form (RFC 6749) or as JSON (the

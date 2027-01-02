@@ -25,6 +25,9 @@ class NewSealedVersion:
             version (int): Must be the next version (the secret's `version_count` + 1); the AEAD binds it, so it
                 is fixed before sealing.
             wrapped_dek (str): A0-7 `dek-wrap` blob with alg_id 4 (HPKE with X-Wing), 1188 bytes, base64.
+            client_ref (None | str | Unset): The client's own name for this write, such as `2026-12`: letters, digits and
+                `._:-`. A repeat of a name that was
+                saved, or that still waits for approval, answers that write and saves nothing. Never derive it from the value.
             service (None | str | Unset): A known service the client detected from the value's prefix before sealing (GW-2),
                 by
                 its catalog id. The secret gets that service's relay binding unless it already has one
@@ -35,6 +38,7 @@ class NewSealedVersion:
     key_ref: str
     version: int
     wrapped_dek: str = _attrs_field(repr=False)
+    client_ref: None | str | Unset = UNSET
     service: None | str | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
@@ -45,6 +49,12 @@ class NewSealedVersion:
         version = self.version
 
         wrapped_dek = self.wrapped_dek
+
+        client_ref: None | str | Unset
+        if isinstance(self.client_ref, Unset):
+            client_ref = UNSET
+        else:
+            client_ref = self.client_ref
 
         service: None | str | Unset
         if isinstance(self.service, Unset):
@@ -62,6 +72,8 @@ class NewSealedVersion:
                 "wrapped_dek": wrapped_dek,
             }
         )
+        if client_ref is not UNSET:
+            field_dict["client_ref"] = client_ref
         if service is not UNSET:
             field_dict["service"] = service
 
@@ -78,6 +90,15 @@ class NewSealedVersion:
 
         wrapped_dek = d.pop("wrapped_dek")
 
+        def _parse_client_ref(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        client_ref = _parse_client_ref(d.pop("client_ref", UNSET))
+
         def _parse_service(data: object) -> None | str | Unset:
             if data is None:
                 return data
@@ -92,6 +113,7 @@ class NewSealedVersion:
             key_ref=key_ref,
             version=version,
             wrapped_dek=wrapped_dek,
+            client_ref=client_ref,
             service=service,
         )
 

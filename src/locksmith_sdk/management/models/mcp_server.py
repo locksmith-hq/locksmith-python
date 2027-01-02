@@ -11,10 +11,12 @@ from dateutil.parser import isoparse
 from typing_extensions import Self
 
 from ..models.grant_max import GrantMax
+from ..models.mcp_my_sign_in import McpMySignIn
 from ..models.server_auth import ServerAuth
 from ..models.server_status import ServerStatus
 
 if TYPE_CHECKING:
+    from ..models.mcp_change_policy import McpChangePolicy
     from ..models.mcp_default_access import McpDefaultAccess
     from ..models.user_input import UserInput
 
@@ -52,12 +54,16 @@ class McpServer:
             the console
             knows by `catalog_key`, and for a custom server without one.
         id (str):
+        last_used_at (datetime.datetime | None): When an agent last called one of its tools or loaded one of its skills
+            through the gateway, to the minute;
+            `null` until the first use. Refused calls, tool lists and checks do not count.
+        my_sign_in (McpMySignIn | None):
         project_grant_max (GrantMax): The most a project admin may give their own project on a server.
         require_secret_grant (bool): Moved from an old binding: an agent also needs a relay grant on the secret.
         secret_id (None | str): The credential's secret. `null` with `secret_header` once the secret was deleted: the
             gateway then serves
             nothing until a person sets another.
-        secret_version (int | None):
+        secret_version (int | None): The version always sent; `null` for the secret's newest one.
         slug (str): Unique in the org; the gateway serves the server at `/mcp/upstream/{slug}`.
         status (ServerStatus): A server's status in Smith MCP.
         steward_group_id (None | str): The group whose members run this server day to day (paid build).
@@ -66,6 +72,12 @@ class McpServer:
         url (str):
         user_input (UserInput): What a server may ask the agent's user through Smith MCP: forms, and links to the listed
             hosts.
+        when_tool_changes (McpChangePolicy): What a server does with agents' calls to a tool that changed since its
+            review, until someone reviews it again. `hold`
+            makes a call the access rules allow wait for a person (hidden on a plan without per-call approvals); `run`
+            decides
+            as if nothing changed. It holds the agents of owners and admins too, whose calls otherwise need no approval. A
+            changed skill always waits for a review.
     """
 
     auth: ServerAuth
@@ -82,6 +94,8 @@ class McpServer:
     header: None | str
     icon: None | str
     id: str
+    last_used_at: datetime.datetime | None
+    my_sign_in: McpMySignIn | None
     project_grant_max: GrantMax
     require_secret_grant: bool
     secret_id: None | str
@@ -93,6 +107,7 @@ class McpServer:
     updated_at: datetime.datetime
     url: str
     user_input: UserInput
+    when_tool_changes: McpChangePolicy
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -137,6 +152,18 @@ class McpServer:
 
         id = self.id
 
+        last_used_at: None | str
+        if isinstance(self.last_used_at, datetime.datetime):
+            last_used_at = self.last_used_at.isoformat()
+        else:
+            last_used_at = self.last_used_at
+
+        my_sign_in: None | str
+        if isinstance(self.my_sign_in, McpMySignIn):
+            my_sign_in = self.my_sign_in.value
+        else:
+            my_sign_in = self.my_sign_in
+
         project_grant_max = self.project_grant_max.value
 
         require_secret_grant = self.require_secret_grant
@@ -163,6 +190,8 @@ class McpServer:
 
         user_input = self.user_input.to_dict()
 
+        when_tool_changes = self.when_tool_changes.to_dict()
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -181,6 +210,8 @@ class McpServer:
                 "header": header,
                 "icon": icon,
                 "id": id,
+                "last_used_at": last_used_at,
+                "my_sign_in": my_sign_in,
                 "project_grant_max": project_grant_max,
                 "require_secret_grant": require_secret_grant,
                 "secret_id": secret_id,
@@ -192,6 +223,7 @@ class McpServer:
                 "updated_at": updated_at,
                 "url": url,
                 "user_input": user_input,
+                "when_tool_changes": when_tool_changes,
             }
         )
 
@@ -199,6 +231,7 @@ class McpServer:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.mcp_change_policy import McpChangePolicy
         from ..models.mcp_default_access import McpDefaultAccess
         from ..models.user_input import UserInput
 
@@ -282,6 +315,36 @@ class McpServer:
 
         id = d.pop("id")
 
+        def _parse_last_used_at(data: object) -> datetime.datetime | None:
+            if data is None:
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                last_used_at_type_0 = isoparse(data)
+
+                return last_used_at_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(datetime.datetime | None, data)
+
+        last_used_at = _parse_last_used_at(d.pop("last_used_at"))
+
+        def _parse_my_sign_in(data: object) -> McpMySignIn | None:
+            if data is None:
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                my_sign_in_type_0 = McpMySignIn(data)
+
+                return my_sign_in_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(McpMySignIn | None, data)
+
+        my_sign_in = _parse_my_sign_in(d.pop("my_sign_in"))
+
         project_grant_max = GrantMax(d.pop("project_grant_max"))
 
         require_secret_grant = d.pop("require_secret_grant")
@@ -324,6 +387,8 @@ class McpServer:
 
         user_input = UserInput.from_dict(d.pop("user_input"))
 
+        when_tool_changes = McpChangePolicy.from_dict(d.pop("when_tool_changes"))
+
         mcp_server = cls(
             auth=auth,
             catalog_key=catalog_key,
@@ -339,6 +404,8 @@ class McpServer:
             header=header,
             icon=icon,
             id=id,
+            last_used_at=last_used_at,
+            my_sign_in=my_sign_in,
             project_grant_max=project_grant_max,
             require_secret_grant=require_secret_grant,
             secret_id=secret_id,
@@ -350,6 +417,7 @@ class McpServer:
             updated_at=updated_at,
             url=url,
             user_input=user_input,
+            when_tool_changes=when_tool_changes,
         )
 
         mcp_server.additional_properties = d

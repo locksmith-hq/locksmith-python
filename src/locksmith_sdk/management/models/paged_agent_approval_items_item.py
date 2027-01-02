@@ -10,6 +10,7 @@ from attrs import field as _attrs_field
 from dateutil.parser import isoparse
 from typing_extensions import Self
 
+from ..models.approval_kind import ApprovalKind
 from ..models.approval_state import ApprovalState
 from ..models.approve_scope import ApproveScope
 from ..types import UNSET, Unset
@@ -28,10 +29,24 @@ class PagedAgentApprovalItemsItem:
     Attributes:
         agent_id (str):
         agent_name (str):
+        approvals_given (int): How many of them have.
+        approvals_needed (int): How many users have to approve it before the call goes through.
+        can_approve (bool): Whether you may let this call through. The agent's own users may not where an owner or admin
+            set a limit that
+            asks first; they may still refuse.
+        can_approve_for_a_while (bool): Whether it can be approved for a while (`rule`). A `DELETE` is approved one call
+            at a time, and so are a push,
+            cloud credentials for production and a call whose gateway did not say what it acts on.
+        can_approve_once (bool): Whether it can be approved for this once (`call`). A connection to a database or an SSH
+            server is approved for a while instead.
+        chosen_approvers (bool): Users or groups were chosen to approve agents' calls in an environment whose key it
+            uses: they do, or an owner or
+            admin, and not the agent's own users.
         created_at (datetime.datetime):
         decision_note (str):
         expires_at (datetime.datetime): An open approval closes unanswered then.
         id (str):
+        kind (ApprovalKind): What an approval is about.
         preview (CallPreview): What the person deciding sees of a held relay call.
         state (ApprovalState):
         approve_scope (ApproveScope | None | Unset):
@@ -49,10 +64,17 @@ class PagedAgentApprovalItemsItem:
 
     agent_id: str
     agent_name: str
+    approvals_given: int
+    approvals_needed: int
+    can_approve: bool
+    can_approve_for_a_while: bool
+    can_approve_once: bool
+    chosen_approvers: bool
     created_at: datetime.datetime
     decision_note: str
     expires_at: datetime.datetime
     id: str
+    kind: ApprovalKind
     preview: CallPreview
     state: ApprovalState
     approve_scope: ApproveScope | None | Unset = UNSET
@@ -71,6 +93,18 @@ class PagedAgentApprovalItemsItem:
 
         agent_name = self.agent_name
 
+        approvals_given = self.approvals_given
+
+        approvals_needed = self.approvals_needed
+
+        can_approve = self.can_approve
+
+        can_approve_for_a_while = self.can_approve_for_a_while
+
+        can_approve_once = self.can_approve_once
+
+        chosen_approvers = self.chosen_approvers
+
         created_at = self.created_at.isoformat()
 
         decision_note = self.decision_note
@@ -78,6 +112,8 @@ class PagedAgentApprovalItemsItem:
         expires_at = self.expires_at.isoformat()
 
         id = self.id
+
+        kind = self.kind.value
 
         preview = self.preview.to_dict()
 
@@ -151,10 +187,17 @@ class PagedAgentApprovalItemsItem:
             {
                 "agent_id": agent_id,
                 "agent_name": agent_name,
+                "approvals_given": approvals_given,
+                "approvals_needed": approvals_needed,
+                "can_approve": can_approve,
+                "can_approve_for_a_while": can_approve_for_a_while,
+                "can_approve_once": can_approve_once,
+                "chosen_approvers": chosen_approvers,
                 "created_at": created_at,
                 "decision_note": decision_note,
                 "expires_at": expires_at,
                 "id": id,
+                "kind": kind,
                 "preview": preview,
                 "state": state,
             }
@@ -189,6 +232,18 @@ class PagedAgentApprovalItemsItem:
 
         agent_name = d.pop("agent_name")
 
+        approvals_given = d.pop("approvals_given")
+
+        approvals_needed = d.pop("approvals_needed")
+
+        can_approve = d.pop("can_approve")
+
+        can_approve_for_a_while = d.pop("can_approve_for_a_while")
+
+        can_approve_once = d.pop("can_approve_once")
+
+        chosen_approvers = d.pop("chosen_approvers")
+
         created_at = isoparse(d.pop("created_at"))
 
         decision_note = d.pop("decision_note")
@@ -196,6 +251,8 @@ class PagedAgentApprovalItemsItem:
         expires_at = isoparse(d.pop("expires_at"))
 
         id = d.pop("id")
+
+        kind = ApprovalKind(d.pop("kind"))
 
         preview = CallPreview.from_dict(d.pop("preview"))
 
@@ -317,10 +374,17 @@ class PagedAgentApprovalItemsItem:
         paged_agent_approval_items_item = cls(
             agent_id=agent_id,
             agent_name=agent_name,
+            approvals_given=approvals_given,
+            approvals_needed=approvals_needed,
+            can_approve=can_approve,
+            can_approve_for_a_while=can_approve_for_a_while,
+            can_approve_once=can_approve_once,
+            chosen_approvers=chosen_approvers,
             created_at=created_at,
             decision_note=decision_note,
             expires_at=expires_at,
             id=id,
+            kind=kind,
             preview=preview,
             state=state,
             approve_scope=approve_scope,

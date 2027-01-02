@@ -105,9 +105,11 @@ def sync_detailed(
     """Limit what an agent can do with one grant
 
      The same rules as an agent's limits, on one grant: a key, or a whole environment or project. Both
-    the agent's and the grant's limits must allow a call. A key an agent gets from its person is no
-    grant of its own: limit the agent instead (`404`). Workspace owners and admins, and the agent's own
-    users; limits an owner or admin set can be changed or taken off only by an owner or admin (`403`).
+    the agent's and the grant's limits must allow a call. Limits an owner or admin set on a whole
+    environment or project also hold for a key in it that the agent has a grant of its own on, unless an
+    owner or admin set limits on that grant too. A key an agent gets from its person is no grant of its
+    own: limit the agent instead (`404`). Workspace owners and admins, and the agent's own users; limits
+    an owner or admin set can be changed or taken off only by an owner or admin (`403`).
 
     Args:
         agent_id (str):
@@ -145,9 +147,11 @@ def sync(
     """Limit what an agent can do with one grant
 
      The same rules as an agent's limits, on one grant: a key, or a whole environment or project. Both
-    the agent's and the grant's limits must allow a call. A key an agent gets from its person is no
-    grant of its own: limit the agent instead (`404`). Workspace owners and admins, and the agent's own
-    users; limits an owner or admin set can be changed or taken off only by an owner or admin (`403`).
+    the agent's and the grant's limits must allow a call. Limits an owner or admin set on a whole
+    environment or project also hold for a key in it that the agent has a grant of its own on, unless an
+    owner or admin set limits on that grant too. A key an agent gets from its person is no grant of its
+    own: limit the agent instead (`404`). Workspace owners and admins, and the agent's own users; limits
+    an owner or admin set can be changed or taken off only by an owner or admin (`403`).
 
     Args:
         agent_id (str):
@@ -180,9 +184,11 @@ async def asyncio_detailed(
     """Limit what an agent can do with one grant
 
      The same rules as an agent's limits, on one grant: a key, or a whole environment or project. Both
-    the agent's and the grant's limits must allow a call. A key an agent gets from its person is no
-    grant of its own: limit the agent instead (`404`). Workspace owners and admins, and the agent's own
-    users; limits an owner or admin set can be changed or taken off only by an owner or admin (`403`).
+    the agent's and the grant's limits must allow a call. Limits an owner or admin set on a whole
+    environment or project also hold for a key in it that the agent has a grant of its own on, unless an
+    owner or admin set limits on that grant too. A key an agent gets from its person is no grant of its
+    own: limit the agent instead (`404`). Workspace owners and admins, and the agent's own users; limits
+    an owner or admin set can be changed or taken off only by an owner or admin (`403`).
 
     Args:
         agent_id (str):
@@ -218,9 +224,11 @@ async def asyncio(
     """Limit what an agent can do with one grant
 
      The same rules as an agent's limits, on one grant: a key, or a whole environment or project. Both
-    the agent's and the grant's limits must allow a call. A key an agent gets from its person is no
-    grant of its own: limit the agent instead (`404`). Workspace owners and admins, and the agent's own
-    users; limits an owner or admin set can be changed or taken off only by an owner or admin (`403`).
+    the agent's and the grant's limits must allow a call. Limits an owner or admin set on a whole
+    environment or project also hold for a key in it that the agent has a grant of its own on, unless an
+    owner or admin set limits on that grant too. A key an agent gets from its person is no grant of its
+    own: limit the agent instead (`404`). Workspace owners and admins, and the agent's own users; limits
+    an owner or admin set can be changed or taken off only by an owner or admin (`403`).
 
     Args:
         agent_id (str):

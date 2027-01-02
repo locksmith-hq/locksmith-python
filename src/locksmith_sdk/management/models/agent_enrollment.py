@@ -22,7 +22,8 @@ class AgentEnrollment:
     Attributes:
         agent (Agent): A registered agent. Never carries its enrollment secret or the secret's hash.
         enrollment_secret (str): Exchange at `POST /v1/agent-tokens`. Shown only in this response; only its Argon2id
-            hash is stored, so it cannot be read back. Not a vault secret.
+            hash is stored, so it cannot be read back. Not a vault secret. Empty when the agent was registered with
+            `with_enrollment_secret: false`.
     """
 
     agent: Agent

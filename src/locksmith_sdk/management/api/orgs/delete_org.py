@@ -85,11 +85,9 @@ def sync_detailed(
 ) -> Response[Any | Problem]:
     """Delete the bound org
 
-     It is a soft delete: the org is marked `deleted_at` and from then on no request can act in it
-    ([`crate::db::Database::with_org`] refuses to bind it), so it is on nobody's list and cannot
-    be selected. Its rows and its ledger stay until the retention purge that regulations require.
-    Open invites and MCP clients are revoked, because they are accepted or used without binding
-    the org first.
+     Owners only. It stops at once and is erased 30 days later; until then any owner can restore it
+    (`POST /v1/orgs/{org_id}/restore`). `403` for a token that is not the console's. Needs a code
+    entered in the last 10 minutes (`403` step-up-required).
 
     Args:
         org_id (str):
@@ -120,11 +118,9 @@ def sync(
 ) -> Any | Problem | None:
     """Delete the bound org
 
-     It is a soft delete: the org is marked `deleted_at` and from then on no request can act in it
-    ([`crate::db::Database::with_org`] refuses to bind it), so it is on nobody's list and cannot
-    be selected. Its rows and its ledger stay until the retention purge that regulations require.
-    Open invites and MCP clients are revoked, because they are accepted or used without binding
-    the org first.
+     Owners only. It stops at once and is erased 30 days later; until then any owner can restore it
+    (`POST /v1/orgs/{org_id}/restore`). `403` for a token that is not the console's. Needs a code
+    entered in the last 10 minutes (`403` step-up-required).
 
     Args:
         org_id (str):
@@ -150,11 +146,9 @@ async def asyncio_detailed(
 ) -> Response[Any | Problem]:
     """Delete the bound org
 
-     It is a soft delete: the org is marked `deleted_at` and from then on no request can act in it
-    ([`crate::db::Database::with_org`] refuses to bind it), so it is on nobody's list and cannot
-    be selected. Its rows and its ledger stay until the retention purge that regulations require.
-    Open invites and MCP clients are revoked, because they are accepted or used without binding
-    the org first.
+     Owners only. It stops at once and is erased 30 days later; until then any owner can restore it
+    (`POST /v1/orgs/{org_id}/restore`). `403` for a token that is not the console's. Needs a code
+    entered in the last 10 minutes (`403` step-up-required).
 
     Args:
         org_id (str):
@@ -183,11 +177,9 @@ async def asyncio(
 ) -> Any | Problem | None:
     """Delete the bound org
 
-     It is a soft delete: the org is marked `deleted_at` and from then on no request can act in it
-    ([`crate::db::Database::with_org`] refuses to bind it), so it is on nobody's list and cannot
-    be selected. Its rows and its ledger stay until the retention purge that regulations require.
-    Open invites and MCP clients are revoked, because they are accepted or used without binding
-    the org first.
+     Owners only. It stops at once and is erased 30 days later; until then any owner can restore it
+    (`POST /v1/orgs/{org_id}/restore`). `403` for a token that is not the console's. Needs a code
+    entered in the last 10 minutes (`403` step-up-required).
 
     Args:
         org_id (str):

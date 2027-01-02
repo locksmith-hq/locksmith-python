@@ -20,13 +20,16 @@ T = TypeVar("T", bound="Grant")
 class Grant:
     """
     Attributes:
-        allowed_origin (None | str): The origin this gateway sends the secret to; null when this gateway has no binding
-            for it
+        allowed_origin (None | str): The origin this gateway sends the secret to (https://*.amazonaws.com for calls it
+            signs for AWS, https://*.googleapis.com for Google Cloud, ssh://user@host:port for an SSH key,
+            postgresql://user@host:port/database for the login of a database); null when this gateway has no binding for it
         expires_at (datetime.datetime | None):
         mode (str): How the grant may be used, for example `relay`
         secret_id (UUID): Pass this to POST /v1/relay
         secret_name (str):
         current_version (int | Unset): The secret's newest version, when known
+        database (str | Unset): For the login of a database: the name the Postgres listener and the MCP tool
+            query_database know it by
         environment (str | Unset): The name of the secret's environment
         project (str | Unset): The name of the secret's project; with environment, tells apart two keys with one name
         public_id (str | Unset): The secret's public id (sec_...), as the console shows it
@@ -38,6 +41,7 @@ class Grant:
     secret_id: UUID
     secret_name: str
     current_version: int | Unset = UNSET
+    database: str | Unset = UNSET
     environment: str | Unset = UNSET
     project: str | Unset = UNSET
     public_id: str | Unset = UNSET
@@ -61,6 +65,8 @@ class Grant:
 
         current_version = self.current_version
 
+        database = self.database
+
         environment = self.environment
 
         project = self.project
@@ -80,6 +86,8 @@ class Grant:
         )
         if current_version is not UNSET:
             field_dict["current_version"] = current_version
+        if database is not UNSET:
+            field_dict["database"] = database
         if environment is not UNSET:
             field_dict["environment"] = environment
         if project is not UNSET:
@@ -123,6 +131,8 @@ class Grant:
 
         current_version = d.pop("current_version", UNSET)
 
+        database = d.pop("database", UNSET)
+
         environment = d.pop("environment", UNSET)
 
         project = d.pop("project", UNSET)
@@ -136,6 +146,7 @@ class Grant:
             secret_id=secret_id,
             secret_name=secret_name,
             current_version=current_version,
+            database=database,
             environment=environment,
             project=project,
             public_id=public_id,

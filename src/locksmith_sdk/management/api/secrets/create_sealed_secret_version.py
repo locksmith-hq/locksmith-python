@@ -39,6 +39,11 @@ def _get_kwargs(
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
 ) -> Problem | SecretVersion | None:
+    if response.status_code == 200:
+        response_200 = SecretVersion.from_dict(response.json())
+
+        return response_200
+
     if response.status_code == 201:
         response_201 = SecretVersion.from_dict(response.json())
 

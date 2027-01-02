@@ -11,6 +11,7 @@ from dateutil.parser import isoparse
 from typing_extensions import Self
 
 from ..models.org_role import OrgRole
+from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.member_group import MemberGroup
@@ -39,6 +40,9 @@ class MemberDetail:
         role (OrgRole): A person's role in an org (T6 design decision 6): data for member management, not a policy.
         user_id (str): The user's public id (`usr_` and 14 characters).
         projects (list[MemberProject]): The projects they can open, by name, as the API enforces it for them.
+        project_names (list[str] | None | Unset): The projects they can open by a project role, a group or a grant, by
+            name. Only in the list, for a caller who may
+            view members, and only where members open the projects they were added to; owners and admins open every project.
     """
 
     agents_blocked: bool
@@ -51,6 +55,7 @@ class MemberDetail:
     role: OrgRole
     user_id: str
     projects: list[MemberProject]
+    project_names: list[str] | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -87,6 +92,15 @@ class MemberDetail:
             projects_item = projects_item_data.to_dict()
             projects.append(projects_item)
 
+        project_names: list[str] | None | Unset
+        if isinstance(self.project_names, Unset):
+            project_names = UNSET
+        elif isinstance(self.project_names, list):
+            project_names = self.project_names
+
+        else:
+            project_names = self.project_names
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -103,6 +117,8 @@ class MemberDetail:
                 "projects": projects,
             }
         )
+        if project_names is not UNSET:
+            field_dict["project_names"] = project_names
 
         return field_dict
 
@@ -170,6 +186,23 @@ class MemberDetail:
 
             projects.append(projects_item)
 
+        def _parse_project_names(data: object) -> list[str] | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                project_names_type_0 = cast(list[str], data)
+
+                return project_names_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(list[str] | None | Unset, data)
+
+        project_names = _parse_project_names(d.pop("project_names", UNSET))
+
         member_detail = cls(
             agents_blocked=agents_blocked,
             agents_blocked_until=agents_blocked_until,
@@ -181,6 +214,7 @@ class MemberDetail:
             role=role,
             user_id=user_id,
             projects=projects,
+            project_names=project_names,
         )
 
         member_detail.additional_properties = d

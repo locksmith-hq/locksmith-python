@@ -17,14 +17,20 @@ class NewSecret:
     """
     Attributes:
         name (str):
+        cloud_role (bool | Unset): A cloud role: it stands for a role in a cloud account and never has a value. Only the
+            project's admins make one,
+            and it is fixed from then on.
         description (str | Unset):
     """
 
     name: str
+    cloud_role: bool | Unset = UNSET
     description: str | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
         name = self.name
+
+        cloud_role = self.cloud_role
 
         description = self.description
 
@@ -35,6 +41,8 @@ class NewSecret:
                 "name": name,
             }
         )
+        if cloud_role is not UNSET:
+            field_dict["cloud_role"] = cloud_role
         if description is not UNSET:
             field_dict["description"] = description
 
@@ -45,10 +53,13 @@ class NewSecret:
         d = dict(src_dict)
         name = d.pop("name")
 
+        cloud_role = d.pop("cloud_role", UNSET)
+
         description = d.pop("description", UNSET)
 
         new_secret = cls(
             name=name,
+            cloud_role=cloud_role,
             description=description,
         )
 

@@ -18,7 +18,8 @@ class SealKey:
     returned. The signature binds internal ids, which come as opaque `_ref` values (base64url of the 16 bytes).
 
         Attributes:
-            environment_id (str): The environment's public id.
+            environment_id (str): The environment's public id; the workspace's for its own key (`/v1/integrations/seal-
+                key`).
             environment_ref (str):
             key_ref (str):
             org_ref (str):

@@ -2,10 +2,15 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from typing_extensions import Self
+
+from ..models.limit_effect import LimitEffect
+from ..models.limit_git import LimitGit
+from ..models.limit_mcp import LimitMcp
+from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.limit_rule import LimitRule
@@ -20,11 +25,21 @@ class AgentLimits:
 
     Attributes:
         rules (list[LimitRule]):
-        v (int): Always 1.
+        v (int): 2, or 1 for a document of rules alone (no other version is taken): with any rule set, version 1 refuses
+            Git,
+            databases, cloud credentials and MCP servers.
+        cloud (LimitEffect | None | Unset):
+        databases (LimitEffect | None | Unset):
+        git (LimitGit | None | Unset):
+        mcp (LimitMcp | None | Unset):
     """
 
     rules: list[LimitRule]
     v: int
+    cloud: LimitEffect | None | Unset = UNSET
+    databases: LimitEffect | None | Unset = UNSET
+    git: LimitGit | None | Unset = UNSET
+    mcp: LimitMcp | None | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
         rules = []
@@ -34,6 +49,38 @@ class AgentLimits:
 
         v = self.v
 
+        cloud: None | str | Unset
+        if isinstance(self.cloud, Unset):
+            cloud = UNSET
+        elif isinstance(self.cloud, LimitEffect):
+            cloud = self.cloud.value
+        else:
+            cloud = self.cloud
+
+        databases: None | str | Unset
+        if isinstance(self.databases, Unset):
+            databases = UNSET
+        elif isinstance(self.databases, LimitEffect):
+            databases = self.databases.value
+        else:
+            databases = self.databases
+
+        git: None | str | Unset
+        if isinstance(self.git, Unset):
+            git = UNSET
+        elif isinstance(self.git, LimitGit):
+            git = self.git.value
+        else:
+            git = self.git
+
+        mcp: None | str | Unset
+        if isinstance(self.mcp, Unset):
+            mcp = UNSET
+        elif isinstance(self.mcp, LimitMcp):
+            mcp = self.mcp.value
+        else:
+            mcp = self.mcp
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update(
@@ -42,6 +89,14 @@ class AgentLimits:
                 "v": v,
             }
         )
+        if cloud is not UNSET:
+            field_dict["cloud"] = cloud
+        if databases is not UNSET:
+            field_dict["databases"] = databases
+        if git is not UNSET:
+            field_dict["git"] = git
+        if mcp is not UNSET:
+            field_dict["mcp"] = mcp
 
         return field_dict
 
@@ -59,9 +114,81 @@ class AgentLimits:
 
         v = d.pop("v")
 
+        def _parse_cloud(data: object) -> LimitEffect | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                cloud_type_0 = LimitEffect(data)
+
+                return cloud_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(LimitEffect | None | Unset, data)
+
+        cloud = _parse_cloud(d.pop("cloud", UNSET))
+
+        def _parse_databases(data: object) -> LimitEffect | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                databases_type_0 = LimitEffect(data)
+
+                return databases_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(LimitEffect | None | Unset, data)
+
+        databases = _parse_databases(d.pop("databases", UNSET))
+
+        def _parse_git(data: object) -> LimitGit | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                git_type_0 = LimitGit(data)
+
+                return git_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(LimitGit | None | Unset, data)
+
+        git = _parse_git(d.pop("git", UNSET))
+
+        def _parse_mcp(data: object) -> LimitMcp | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                mcp_type_0 = LimitMcp(data)
+
+                return mcp_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(LimitMcp | None | Unset, data)
+
+        mcp = _parse_mcp(d.pop("mcp", UNSET))
+
         agent_limits = cls(
             rules=rules,
             v=v,
+            cloud=cloud,
+            databases=databases,
+            git=git,
+            mcp=mcp,
         )
 
         return agent_limits

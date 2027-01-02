@@ -21,25 +21,36 @@ class SignInCode:
 
     Attributes:
         ask_every_sign_in (bool): The user asks for a code at every sign-in, in every workspace.
+        authenticator (bool): The code comes from the user's authenticator app (or is one of their recovery codes): none
+            is sent by email.
+        can_add_authenticator (bool): The user can set up an authenticator app here.
         can_send (bool): This Locksmith can send email. Without it no code can be sent.
         proven (bool): This sign-in entered a right code.
         code_expires_at (datetime.datetime | None | Unset): When the code sent last stops working, while it still can be
             entered.
         email_hint (None | str | Unset): Where the code goes, partly hidden (`t•••@example.com`). Null when the issuer
             gave no email.
+        recovery_codes_left (int | None | Unset): How many recovery codes still work. Null without an authenticator app.
         send_after (datetime.datetime | None | Unset): When another code can be sent. Null: now.
     """
 
     ask_every_sign_in: bool
+    authenticator: bool
+    can_add_authenticator: bool
     can_send: bool
     proven: bool
     code_expires_at: datetime.datetime | None | Unset = UNSET
     email_hint: None | str | Unset = UNSET
+    recovery_codes_left: int | None | Unset = UNSET
     send_after: datetime.datetime | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         ask_every_sign_in = self.ask_every_sign_in
+
+        authenticator = self.authenticator
+
+        can_add_authenticator = self.can_add_authenticator
 
         can_send = self.can_send
 
@@ -59,6 +70,12 @@ class SignInCode:
         else:
             email_hint = self.email_hint
 
+        recovery_codes_left: int | None | Unset
+        if isinstance(self.recovery_codes_left, Unset):
+            recovery_codes_left = UNSET
+        else:
+            recovery_codes_left = self.recovery_codes_left
+
         send_after: None | str | Unset
         if isinstance(self.send_after, Unset):
             send_after = UNSET
@@ -72,6 +89,8 @@ class SignInCode:
         field_dict.update(
             {
                 "ask_every_sign_in": ask_every_sign_in,
+                "authenticator": authenticator,
+                "can_add_authenticator": can_add_authenticator,
                 "can_send": can_send,
                 "proven": proven,
             }
@@ -80,6 +99,8 @@ class SignInCode:
             field_dict["code_expires_at"] = code_expires_at
         if email_hint is not UNSET:
             field_dict["email_hint"] = email_hint
+        if recovery_codes_left is not UNSET:
+            field_dict["recovery_codes_left"] = recovery_codes_left
         if send_after is not UNSET:
             field_dict["send_after"] = send_after
 
@@ -89,6 +110,10 @@ class SignInCode:
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
         ask_every_sign_in = d.pop("ask_every_sign_in")
+
+        authenticator = d.pop("authenticator")
+
+        can_add_authenticator = d.pop("can_add_authenticator")
 
         can_send = d.pop("can_send")
 
@@ -120,6 +145,15 @@ class SignInCode:
 
         email_hint = _parse_email_hint(d.pop("email_hint", UNSET))
 
+        def _parse_recovery_codes_left(data: object) -> int | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | None | Unset, data)
+
+        recovery_codes_left = _parse_recovery_codes_left(d.pop("recovery_codes_left", UNSET))
+
         def _parse_send_after(data: object) -> datetime.datetime | None | Unset:
             if data is None:
                 return data
@@ -139,10 +173,13 @@ class SignInCode:
 
         sign_in_code = cls(
             ask_every_sign_in=ask_every_sign_in,
+            authenticator=authenticator,
+            can_add_authenticator=can_add_authenticator,
             can_send=can_send,
             proven=proven,
             code_expires_at=code_expires_at,
             email_hint=email_hint,
+            recovery_codes_left=recovery_codes_left,
             send_after=send_after,
         )
 

@@ -16,40 +16,78 @@ class Limits:
     """One entry per limit key. Null is unlimited.
 
     Attributes:
+        active_certificates (int | None): Certificates that are neither revoked nor past their end. Renewing one counts
+            once.
         agents (int | None):
         audit_days (int | None):
+        certificate_authorities (int | None): Certificate authorities that are not disabled.
         decoys (int | None):
         environments_per_project (int | None):
+        invites_per_day (int | None): Invites the workspace may send in a day, under the cap every server keeps.
         kms_keys (int | None):
         kms_operations_per_month (int | None):
+        kms_operations_per_user (int | None): What each user adds to the workspace's monthly key operations, pooled.
+        linked_workspaces (int | None): Workspaces linked to this one (counted by the paid build, which has them).
+        mcp_servers (int | None): Connected MCP servers, under the cap every server keeps.
         projects (int | None):
+        recording_gigabytes_per_user (int | None): Gigabytes of recordings each user adds to what the workspace keeps.
+            The open build keeps none.
         relayed_requests_per_month (int | None):
+        relayed_requests_per_user (int | None): What each user adds to the workspace's monthly relayed requests, pooled.
         restore_days (int | None): How far back a project can be restored, in days (point-in-time recovery, paid build).
+        scan_repositories (int | None): Repositories scanned for secrets.
+        service_accounts (int | None): Identities of CI jobs and servers.
+        share_link_days (int | None): The longest a new share link may live, in days. A plan that names it makes no link
+            without an end.
+        share_link_views (int | None): The most times a new share link may open. A plan that names it makes no link
+            without a view limit.
+        share_links (int | None): Share links that still open, across the workspace.
         sso_connections (int | None): Single sign-on connections (counted by the paid build, which has them).
+        syncs (int | None): Syncs of an environment to another system.
         users (int | None):
         workload_identities (int | None):
     """
 
+    active_certificates: int | None
     agents: int | None
     audit_days: int | None
+    certificate_authorities: int | None
     decoys: int | None
     environments_per_project: int | None
+    invites_per_day: int | None
     kms_keys: int | None
     kms_operations_per_month: int | None
+    kms_operations_per_user: int | None
+    linked_workspaces: int | None
+    mcp_servers: int | None
     projects: int | None
+    recording_gigabytes_per_user: int | None
     relayed_requests_per_month: int | None
+    relayed_requests_per_user: int | None
     restore_days: int | None
+    scan_repositories: int | None
+    service_accounts: int | None
+    share_link_days: int | None
+    share_link_views: int | None
+    share_links: int | None
     sso_connections: int | None
+    syncs: int | None
     users: int | None
     workload_identities: int | None
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        active_certificates: int | None
+        active_certificates = self.active_certificates
+
         agents: int | None
         agents = self.agents
 
         audit_days: int | None
         audit_days = self.audit_days
+
+        certificate_authorities: int | None
+        certificate_authorities = self.certificate_authorities
 
         decoys: int | None
         decoys = self.decoys
@@ -57,23 +95,59 @@ class Limits:
         environments_per_project: int | None
         environments_per_project = self.environments_per_project
 
+        invites_per_day: int | None
+        invites_per_day = self.invites_per_day
+
         kms_keys: int | None
         kms_keys = self.kms_keys
 
         kms_operations_per_month: int | None
         kms_operations_per_month = self.kms_operations_per_month
 
+        kms_operations_per_user: int | None
+        kms_operations_per_user = self.kms_operations_per_user
+
+        linked_workspaces: int | None
+        linked_workspaces = self.linked_workspaces
+
+        mcp_servers: int | None
+        mcp_servers = self.mcp_servers
+
         projects: int | None
         projects = self.projects
+
+        recording_gigabytes_per_user: int | None
+        recording_gigabytes_per_user = self.recording_gigabytes_per_user
 
         relayed_requests_per_month: int | None
         relayed_requests_per_month = self.relayed_requests_per_month
 
+        relayed_requests_per_user: int | None
+        relayed_requests_per_user = self.relayed_requests_per_user
+
         restore_days: int | None
         restore_days = self.restore_days
 
+        scan_repositories: int | None
+        scan_repositories = self.scan_repositories
+
+        service_accounts: int | None
+        service_accounts = self.service_accounts
+
+        share_link_days: int | None
+        share_link_days = self.share_link_days
+
+        share_link_views: int | None
+        share_link_views = self.share_link_views
+
+        share_links: int | None
+        share_links = self.share_links
+
         sso_connections: int | None
         sso_connections = self.sso_connections
+
+        syncs: int | None
+        syncs = self.syncs
 
         users: int | None
         users = self.users
@@ -85,16 +159,30 @@ class Limits:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
+                "active_certificates": active_certificates,
                 "agents": agents,
                 "audit_days": audit_days,
+                "certificate_authorities": certificate_authorities,
                 "decoys": decoys,
                 "environments_per_project": environments_per_project,
+                "invites_per_day": invites_per_day,
                 "kms_keys": kms_keys,
                 "kms_operations_per_month": kms_operations_per_month,
+                "kms_operations_per_user": kms_operations_per_user,
+                "linked_workspaces": linked_workspaces,
+                "mcp_servers": mcp_servers,
                 "projects": projects,
+                "recording_gigabytes_per_user": recording_gigabytes_per_user,
                 "relayed_requests_per_month": relayed_requests_per_month,
+                "relayed_requests_per_user": relayed_requests_per_user,
                 "restore_days": restore_days,
+                "scan_repositories": scan_repositories,
+                "service_accounts": service_accounts,
+                "share_link_days": share_link_days,
+                "share_link_views": share_link_views,
+                "share_links": share_links,
                 "sso_connections": sso_connections,
+                "syncs": syncs,
                 "users": users,
                 "workload_identities": workload_identities,
             }
@@ -105,6 +193,13 @@ class Limits:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
+
+        def _parse_active_certificates(data: object) -> int | None:
+            if data is None:
+                return data
+            return cast(int | None, data)
+
+        active_certificates = _parse_active_certificates(d.pop("active_certificates"))
 
         def _parse_agents(data: object) -> int | None:
             if data is None:
@@ -120,6 +215,13 @@ class Limits:
 
         audit_days = _parse_audit_days(d.pop("audit_days"))
 
+        def _parse_certificate_authorities(data: object) -> int | None:
+            if data is None:
+                return data
+            return cast(int | None, data)
+
+        certificate_authorities = _parse_certificate_authorities(d.pop("certificate_authorities"))
+
         def _parse_decoys(data: object) -> int | None:
             if data is None:
                 return data
@@ -133,6 +235,13 @@ class Limits:
             return cast(int | None, data)
 
         environments_per_project = _parse_environments_per_project(d.pop("environments_per_project"))
+
+        def _parse_invites_per_day(data: object) -> int | None:
+            if data is None:
+                return data
+            return cast(int | None, data)
+
+        invites_per_day = _parse_invites_per_day(d.pop("invites_per_day"))
 
         def _parse_kms_keys(data: object) -> int | None:
             if data is None:
@@ -148,12 +257,42 @@ class Limits:
 
         kms_operations_per_month = _parse_kms_operations_per_month(d.pop("kms_operations_per_month"))
 
+        def _parse_kms_operations_per_user(data: object) -> int | None:
+            if data is None:
+                return data
+            return cast(int | None, data)
+
+        kms_operations_per_user = _parse_kms_operations_per_user(d.pop("kms_operations_per_user"))
+
+        def _parse_linked_workspaces(data: object) -> int | None:
+            if data is None:
+                return data
+            return cast(int | None, data)
+
+        linked_workspaces = _parse_linked_workspaces(d.pop("linked_workspaces"))
+
+        def _parse_mcp_servers(data: object) -> int | None:
+            if data is None:
+                return data
+            return cast(int | None, data)
+
+        mcp_servers = _parse_mcp_servers(d.pop("mcp_servers"))
+
         def _parse_projects(data: object) -> int | None:
             if data is None:
                 return data
             return cast(int | None, data)
 
         projects = _parse_projects(d.pop("projects"))
+
+        def _parse_recording_gigabytes_per_user(data: object) -> int | None:
+            if data is None:
+                return data
+            return cast(int | None, data)
+
+        recording_gigabytes_per_user = _parse_recording_gigabytes_per_user(
+            d.pop("recording_gigabytes_per_user")
+        )
 
         def _parse_relayed_requests_per_month(data: object) -> int | None:
             if data is None:
@@ -162,6 +301,13 @@ class Limits:
 
         relayed_requests_per_month = _parse_relayed_requests_per_month(d.pop("relayed_requests_per_month"))
 
+        def _parse_relayed_requests_per_user(data: object) -> int | None:
+            if data is None:
+                return data
+            return cast(int | None, data)
+
+        relayed_requests_per_user = _parse_relayed_requests_per_user(d.pop("relayed_requests_per_user"))
+
         def _parse_restore_days(data: object) -> int | None:
             if data is None:
                 return data
@@ -169,12 +315,54 @@ class Limits:
 
         restore_days = _parse_restore_days(d.pop("restore_days"))
 
+        def _parse_scan_repositories(data: object) -> int | None:
+            if data is None:
+                return data
+            return cast(int | None, data)
+
+        scan_repositories = _parse_scan_repositories(d.pop("scan_repositories"))
+
+        def _parse_service_accounts(data: object) -> int | None:
+            if data is None:
+                return data
+            return cast(int | None, data)
+
+        service_accounts = _parse_service_accounts(d.pop("service_accounts"))
+
+        def _parse_share_link_days(data: object) -> int | None:
+            if data is None:
+                return data
+            return cast(int | None, data)
+
+        share_link_days = _parse_share_link_days(d.pop("share_link_days"))
+
+        def _parse_share_link_views(data: object) -> int | None:
+            if data is None:
+                return data
+            return cast(int | None, data)
+
+        share_link_views = _parse_share_link_views(d.pop("share_link_views"))
+
+        def _parse_share_links(data: object) -> int | None:
+            if data is None:
+                return data
+            return cast(int | None, data)
+
+        share_links = _parse_share_links(d.pop("share_links"))
+
         def _parse_sso_connections(data: object) -> int | None:
             if data is None:
                 return data
             return cast(int | None, data)
 
         sso_connections = _parse_sso_connections(d.pop("sso_connections"))
+
+        def _parse_syncs(data: object) -> int | None:
+            if data is None:
+                return data
+            return cast(int | None, data)
+
+        syncs = _parse_syncs(d.pop("syncs"))
 
         def _parse_users(data: object) -> int | None:
             if data is None:
@@ -191,16 +379,30 @@ class Limits:
         workload_identities = _parse_workload_identities(d.pop("workload_identities"))
 
         limits = cls(
+            active_certificates=active_certificates,
             agents=agents,
             audit_days=audit_days,
+            certificate_authorities=certificate_authorities,
             decoys=decoys,
             environments_per_project=environments_per_project,
+            invites_per_day=invites_per_day,
             kms_keys=kms_keys,
             kms_operations_per_month=kms_operations_per_month,
+            kms_operations_per_user=kms_operations_per_user,
+            linked_workspaces=linked_workspaces,
+            mcp_servers=mcp_servers,
             projects=projects,
+            recording_gigabytes_per_user=recording_gigabytes_per_user,
             relayed_requests_per_month=relayed_requests_per_month,
+            relayed_requests_per_user=relayed_requests_per_user,
             restore_days=restore_days,
+            scan_repositories=scan_repositories,
+            service_accounts=service_accounts,
+            share_link_days=share_link_days,
+            share_link_views=share_link_views,
+            share_links=share_links,
             sso_connections=sso_connections,
+            syncs=syncs,
             users=users,
             workload_identities=workload_identities,
         )

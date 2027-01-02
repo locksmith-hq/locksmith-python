@@ -16,7 +16,7 @@ class Plan:
     """A plan of the catalog.
 
     Attributes:
-        id (str): `free`, `team` or `enterprise`.
+        id (str): `free`, `team`, `business` or `enterprise`.
         name (str):
         rank (int): Higher includes more.
     """

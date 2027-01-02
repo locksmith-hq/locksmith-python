@@ -13,9 +13,10 @@ T = TypeVar("T", bound="NewIntegrationCredential")
 
 @_attrs_define
 class NewIntegrationCredential:
-    """A token typed in the connect dialog, sealed in the browser to the seal key of an environment of the project
-    (`GET .../seal-key`), as a secret's first version is: the A0-7 payload under a fresh data key, and that key
-    sealed with HPKE (X-Wing). The seal binds `credential_ref` as the secret and version 1. This API never sees the
+    """A token typed in the connect dialog, sealed in the browser to the workspace's own seal key
+    (`GET /v1/projects/{project_id}/integration-seal-key`, or `GET /v1/integrations/seal-key` for owners and admins),
+    as a secret's first version is: the A0-7 payload under a fresh data key, and that key sealed with HPKE (X-Wing). The
+    seal binds `credential_ref` as the secret and version 1. This API never sees the
     token.
 
         Attributes:

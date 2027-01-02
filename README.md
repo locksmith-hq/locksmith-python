@@ -75,6 +75,9 @@ with AgentClient(
     creds = agent.aws_credentials(role_arn="arn:aws:iam::123456789012:role/deploy")
     print(creds.credential_process_json())  # for an AWS CLI credential_process helper
 
+    gcp = agent.gcp_credentials(secret_id=grant.secret_id)
+    gcp.access_token.reveal()  # printing `gcp` does not show it
+
     # A KMS key the agent has a grant on, without ever holding the key. Bytes in, bytes out.
     sealed = agent.kms.encrypt("kms_orders", b"4111...", context=b"order=42")
     opened = agent.kms.decrypt("kms_orders", sealed.ciphertext, context=b"order=42")
@@ -101,6 +104,9 @@ with AgentClient(
   `request_id` (and `detail` when the gateway explains it, `reason` for `bad_request`); a refused exchange raises it with `status`, `title` and
   `detail`. A failure with no response has status 0. No call is retried, no redirect is followed, and a call
   times out after 30 seconds unless you pass `timeout`.
+- **Approvals.** When a person must approve a call first, `error` is `approval_required`, and `approval_id` and
+  `approval_url` say which approval and where to give it. `agent.approval_status(id, wait_secs=50)` waits up to 50
+  seconds for the decision; once it is `"approved"`, make the same call again.
 - **KMS.** `agent.kms` has `encrypt`, `decrypt`, `re_encrypt`, `generate_data_key`, `sign`, `verify`,
   `generate_mac` and `verify_mac`. A signature or MAC that does not match is `valid=False`, not an exception.
 - **MCP.** `agent.mcp_url` and `agent.auth` (an `httpx.Auth` that adds a fresh token for the gateway's origin
@@ -108,7 +114,7 @@ with AgentClient(
 
 ## Secrets stay out of output
 
-The enrollment secret, OIDC token, agent token, person token and the AWS secret key and session token are kept
+The enrollment secret, OIDC token, agent token, person token and the AWS and Google Cloud credentials are kept
 in `locksmith_sdk.Secret` holders: `str`, `repr`, f-strings and logs show `<redacted>`, and they cannot be
 pickled, copied or JSON-encoded. `creds.secret_access_key.reveal()` (or `credential_process_json()`) is the
 deliberate way to get an AWS value out. Generated models hide their credential fields (`enrollment_secret`,
@@ -126,8 +132,13 @@ uv run python scripts/generate.py           # runs openapi-python-client 0.29.1 
 uv run python scripts/generate.py --check   # what CI runs: the committed code matches spec/
 ```
 
-`spec/` and `fixtures/` are shared by the Locksmith SDKs in every language and synced into this repository. `scripts/generate.py` lists the few mechanical changes it makes to the
-generator's output (Python 3.10 support and repr redaction).
+`scripts/generate.py` lists the few mechanical changes it makes to the generator's input and output (Python 3.10 support
+and repr redaction, for example).
+
+The API descriptions in `spec/` come from the `locksmith` repository. `python3 spec/sync.py --ref <commit>` updates them
+to one of its commits, then generate again; CI fails when they differ from the commit in `spec/SOURCE`. The
+scenarios in `fixtures/` are this repository's own copy of the ones every Locksmith SDK runs, so make a change to them
+in the other SDKs too. CI also fails on a file over 1,000 lines that is not generated (`scripts/check-file-length.sh`).
 
 ## Test
 

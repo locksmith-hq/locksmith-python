@@ -18,17 +18,22 @@ class PagedOrgListItemItemsItem:
     """One org of `GET /v1/orgs`.
 
     Attributes:
+        agent_hooks_required (bool): The workspace keeps agent hooks on: the caller cannot turn them off in the desktop
+            app.
         id (str): The org's public id: the value of `X-Locksmith-Org` that selects it.
         name (str):
         role (OrgRole): A person's role in an org (T6 design decision 6): data for member management, not a policy.
     """
 
+    agent_hooks_required: bool
     id: str
     name: str
     role: OrgRole
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        agent_hooks_required = self.agent_hooks_required
+
         id = self.id
 
         name = self.name
@@ -39,6 +44,7 @@ class PagedOrgListItemItemsItem:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
+                "agent_hooks_required": agent_hooks_required,
                 "id": id,
                 "name": name,
                 "role": role,
@@ -50,6 +56,8 @@ class PagedOrgListItemItemsItem:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
+        agent_hooks_required = d.pop("agent_hooks_required")
+
         id = d.pop("id")
 
         name = d.pop("name")
@@ -57,6 +65,7 @@ class PagedOrgListItemItemsItem:
         role = OrgRole(d.pop("role"))
 
         paged_org_list_item_items_item = cls(
+            agent_hooks_required=agent_hooks_required,
             id=id,
             name=name,
             role=role,

@@ -24,9 +24,13 @@ class AccessGrant:
         can_manage (bool): Whether the caller may renew or change it (they manage its project).
         can_write (bool): Also writes new versions; otherwise they see it and their agents use it.
         created_at (datetime.datetime):
+        from_request (bool): Given by a yes to an access request, so it always ends and is removed, not changed.
         id (str):
         project_id (str):
         reason (str):
+        agent_id (None | str | Unset): The one agent of the member it was given to: their other agents, and the member,
+            get nothing from it. Unset
+            when it is the member's own.
         created_by (None | str | Unset): Public id of the user who gave it.
         environment_id (None | str | Unset): The environment; unset for every environment of the project (new ones
             included).
@@ -41,9 +45,11 @@ class AccessGrant:
     can_manage: bool
     can_write: bool
     created_at: datetime.datetime
+    from_request: bool
     id: str
     project_id: str
     reason: str
+    agent_id: None | str | Unset = UNSET
     created_by: None | str | Unset = UNSET
     environment_id: None | str | Unset = UNSET
     expires_at: datetime.datetime | None | Unset = UNSET
@@ -61,11 +67,19 @@ class AccessGrant:
 
         created_at = self.created_at.isoformat()
 
+        from_request = self.from_request
+
         id = self.id
 
         project_id = self.project_id
 
         reason = self.reason
+
+        agent_id: None | str | Unset
+        if isinstance(self.agent_id, Unset):
+            agent_id = UNSET
+        else:
+            agent_id = self.agent_id
 
         created_by: None | str | Unset
         if isinstance(self.created_by, Unset):
@@ -113,11 +127,14 @@ class AccessGrant:
                 "can_manage": can_manage,
                 "can_write": can_write,
                 "created_at": created_at,
+                "from_request": from_request,
                 "id": id,
                 "project_id": project_id,
                 "reason": reason,
             }
         )
+        if agent_id is not UNSET:
+            field_dict["agent_id"] = agent_id
         if created_by is not UNSET:
             field_dict["created_by"] = created_by
         if environment_id is not UNSET:
@@ -144,11 +161,22 @@ class AccessGrant:
 
         created_at = isoparse(d.pop("created_at"))
 
+        from_request = d.pop("from_request")
+
         id = d.pop("id")
 
         project_id = d.pop("project_id")
 
         reason = d.pop("reason")
+
+        def _parse_agent_id(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        agent_id = _parse_agent_id(d.pop("agent_id", UNSET))
 
         def _parse_created_by(data: object) -> None | str | Unset:
             if data is None:
@@ -217,9 +245,11 @@ class AccessGrant:
             can_manage=can_manage,
             can_write=can_write,
             created_at=created_at,
+            from_request=from_request,
             id=id,
             project_id=project_id,
             reason=reason,
+            agent_id=agent_id,
             created_by=created_by,
             environment_id=environment_id,
             expires_at=expires_at,

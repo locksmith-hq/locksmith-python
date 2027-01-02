@@ -11,6 +11,7 @@ from ..models.grant_max import GrantMax
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+    from ..models.mcp_change_policy_body import McpChangePolicyBody
     from ..models.mcp_default_access import McpDefaultAccess
     from ..models.server_credential import ServerCredential
     from ..models.user_input import UserInput
@@ -31,6 +32,7 @@ class McpServerPatch:
         project_grant_max (GrantMax | None | Unset):
         url (None | str | Unset):
         user_input (None | Unset | UserInput):
+        when_tool_changes (McpChangePolicyBody | None | Unset):
     """
 
     credential: None | ServerCredential | Unset = UNSET
@@ -40,8 +42,10 @@ class McpServerPatch:
     project_grant_max: GrantMax | None | Unset = UNSET
     url: None | str | Unset = UNSET
     user_input: None | Unset | UserInput = UNSET
+    when_tool_changes: McpChangePolicyBody | None | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.mcp_change_policy_body import McpChangePolicyBody
         from ..models.mcp_default_access import McpDefaultAccess
         from ..models.server_credential import ServerCredential
         from ..models.user_input import UserInput
@@ -96,6 +100,14 @@ class McpServerPatch:
         else:
             user_input = self.user_input
 
+        when_tool_changes: dict[str, Any] | None | Unset
+        if isinstance(self.when_tool_changes, Unset):
+            when_tool_changes = UNSET
+        elif isinstance(self.when_tool_changes, McpChangePolicyBody):
+            when_tool_changes = self.when_tool_changes.to_dict()
+        else:
+            when_tool_changes = self.when_tool_changes
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
@@ -113,11 +125,14 @@ class McpServerPatch:
             field_dict["url"] = url
         if user_input is not UNSET:
             field_dict["user_input"] = user_input
+        if when_tool_changes is not UNSET:
+            field_dict["when_tool_changes"] = when_tool_changes
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.mcp_change_policy_body import McpChangePolicyBody
         from ..models.mcp_default_access import McpDefaultAccess
         from ..models.server_credential import ServerCredential
         from ..models.user_input import UserInput
@@ -219,6 +234,23 @@ class McpServerPatch:
 
         user_input = _parse_user_input(d.pop("user_input", UNSET))
 
+        def _parse_when_tool_changes(data: object) -> McpChangePolicyBody | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                when_tool_changes_type_0 = McpChangePolicyBody.from_dict(data)
+
+                return when_tool_changes_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(McpChangePolicyBody | None | Unset, data)
+
+        when_tool_changes = _parse_when_tool_changes(d.pop("when_tool_changes", UNSET))
+
         mcp_server_patch = cls(
             credential=credential,
             default_access=default_access,
@@ -227,6 +259,7 @@ class McpServerPatch:
             project_grant_max=project_grant_max,
             url=url,
             user_input=user_input,
+            when_tool_changes=when_tool_changes,
         )
 
         return mcp_server_patch

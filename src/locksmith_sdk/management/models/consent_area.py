@@ -15,7 +15,7 @@ T = TypeVar("T", bound="ConsentArea")
 class ConsentArea:
     """
     Attributes:
-        area (str): `projects`, `secrets`, `agent_access` or `audit_log`.
+        area (str): `projects`, `secrets`, `agent_access`, `agent_setup`, `users` or `audit_log`.
         levels (list[str]): The levels the person's role can authorize, `none` first.
         sensitive (bool): Whether the area deserves a second look (shown with a caution).
         summary (str):

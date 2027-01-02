@@ -92,3 +92,28 @@ class AwsCredentials:
 
     def __reduce__(self) -> Any:
         raise TypeError("AwsCredentials cannot be pickled")
+
+
+class GcpCredentials:
+    """A short-lived Google Cloud access token from POST /v1/gcp/credentials.
+
+    `access_token` is a `Secret` holder: call `.reveal()` where you hand it to a Google Cloud client.
+    """
+
+    __slots__ = ("access_token", "service_account", "expires_at")
+
+    def __init__(self, *, access_token: Secret, service_account: str, expires_at: datetime) -> None:
+        self.access_token = access_token
+        self.service_account = service_account
+        self.expires_at = expires_at
+
+    def __repr__(self) -> str:
+        return (
+            f"GcpCredentials(service_account={self.service_account!r}, access_token=<redacted>, "
+            f"expires_at={self.expires_at.isoformat()!r})"
+        )
+
+    __str__ = __repr__
+
+    def __reduce__(self) -> Any:
+        raise TypeError("GcpCredentials cannot be pickled")

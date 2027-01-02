@@ -3,7 +3,7 @@ from enum import Enum
 
 
 class SessionState(str, Enum):
-    EXPIRED = "expired"
+    ENDED = "ended"
     LIVE = "live"
     REVOKED = "revoked"
 

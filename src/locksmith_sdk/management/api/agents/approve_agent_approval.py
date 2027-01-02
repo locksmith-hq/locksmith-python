@@ -102,9 +102,17 @@ def sync_detailed(
 ) -> Response[AgentApproval | Problem]:
     """Let an agent's held call through
 
-     `call` lets that exact call through once, within an hour; `rule` lets any call the same rule holds
-    through for `hours` (1 to 24). The agent calls again. Workspace owners and admins, and the agent's
-    own people: the people who may change its limits. `409` when it is no longer open.
+     `call` lets that exact call through once, within an hour; `rule` lets any call to the same method,
+    host and path that the same rule holds through for `hours` (1 to 24) or `minutes` (15 to 1440); a
+    `DELETE` is approved one call at a time (`can_approve_for_a_while`). Approving a `DELETE` in a
+    production environment takes a code entered in the last 10 minutes from a user with two-factor
+    authentication on (`403` step-up-required). The agent calls again. Workspace owners and admins, and
+    the agent's own users: the people who may change its limits. Where an owner or admin set a limit
+    that asks first, the agent's own users may not (`403`, see `can_approve`). Where approvers were
+    chosen (`chosen_approvers`), they may in place of the agent's own users. Where an approval policy
+    asks for several approvals (`approvals_needed`), each user gives one and the answer stays `open`
+    until the last, whose `scope` and time hold; such an approval lasts an hour at most. `409` when it
+    is no longer open.
 
     Args:
         approval_id (str):
@@ -138,9 +146,17 @@ def sync(
 ) -> AgentApproval | Problem | None:
     """Let an agent's held call through
 
-     `call` lets that exact call through once, within an hour; `rule` lets any call the same rule holds
-    through for `hours` (1 to 24). The agent calls again. Workspace owners and admins, and the agent's
-    own people: the people who may change its limits. `409` when it is no longer open.
+     `call` lets that exact call through once, within an hour; `rule` lets any call to the same method,
+    host and path that the same rule holds through for `hours` (1 to 24) or `minutes` (15 to 1440); a
+    `DELETE` is approved one call at a time (`can_approve_for_a_while`). Approving a `DELETE` in a
+    production environment takes a code entered in the last 10 minutes from a user with two-factor
+    authentication on (`403` step-up-required). The agent calls again. Workspace owners and admins, and
+    the agent's own users: the people who may change its limits. Where an owner or admin set a limit
+    that asks first, the agent's own users may not (`403`, see `can_approve`). Where approvers were
+    chosen (`chosen_approvers`), they may in place of the agent's own users. Where an approval policy
+    asks for several approvals (`approvals_needed`), each user gives one and the answer stays `open`
+    until the last, whose `scope` and time hold; such an approval lasts an hour at most. `409` when it
+    is no longer open.
 
     Args:
         approval_id (str):
@@ -169,9 +185,17 @@ async def asyncio_detailed(
 ) -> Response[AgentApproval | Problem]:
     """Let an agent's held call through
 
-     `call` lets that exact call through once, within an hour; `rule` lets any call the same rule holds
-    through for `hours` (1 to 24). The agent calls again. Workspace owners and admins, and the agent's
-    own people: the people who may change its limits. `409` when it is no longer open.
+     `call` lets that exact call through once, within an hour; `rule` lets any call to the same method,
+    host and path that the same rule holds through for `hours` (1 to 24) or `minutes` (15 to 1440); a
+    `DELETE` is approved one call at a time (`can_approve_for_a_while`). Approving a `DELETE` in a
+    production environment takes a code entered in the last 10 minutes from a user with two-factor
+    authentication on (`403` step-up-required). The agent calls again. Workspace owners and admins, and
+    the agent's own users: the people who may change its limits. Where an owner or admin set a limit
+    that asks first, the agent's own users may not (`403`, see `can_approve`). Where approvers were
+    chosen (`chosen_approvers`), they may in place of the agent's own users. Where an approval policy
+    asks for several approvals (`approvals_needed`), each user gives one and the answer stays `open`
+    until the last, whose `scope` and time hold; such an approval lasts an hour at most. `409` when it
+    is no longer open.
 
     Args:
         approval_id (str):
@@ -203,9 +227,17 @@ async def asyncio(
 ) -> AgentApproval | Problem | None:
     """Let an agent's held call through
 
-     `call` lets that exact call through once, within an hour; `rule` lets any call the same rule holds
-    through for `hours` (1 to 24). The agent calls again. Workspace owners and admins, and the agent's
-    own people: the people who may change its limits. `409` when it is no longer open.
+     `call` lets that exact call through once, within an hour; `rule` lets any call to the same method,
+    host and path that the same rule holds through for `hours` (1 to 24) or `minutes` (15 to 1440); a
+    `DELETE` is approved one call at a time (`can_approve_for_a_while`). Approving a `DELETE` in a
+    production environment takes a code entered in the last 10 minutes from a user with two-factor
+    authentication on (`403` step-up-required). The agent calls again. Workspace owners and admins, and
+    the agent's own users: the people who may change its limits. Where an owner or admin set a limit
+    that asks first, the agent's own users may not (`403`, see `can_approve`). Where approvers were
+    chosen (`chosen_approvers`), they may in place of the agent's own users. Where an approval policy
+    asks for several approvals (`approvals_needed`), each user gives one and the answer stays `open`
+    until the last, whose `scope` and time hold; such an approval lasts an hour at most. `409` when it
+    is no longer open.
 
     Args:
         approval_id (str):

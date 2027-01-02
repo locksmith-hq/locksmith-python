@@ -11,6 +11,7 @@ from dateutil.parser import isoparse
 from typing_extensions import Self
 
 from ..models.org_role import OrgRole
+from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.member_group import MemberGroup
@@ -37,6 +38,9 @@ class Member:
             `groups` feature lists the groups it kept (often none) but cannot change them.
         role (OrgRole): A person's role in an org (T6 design decision 6): data for member management, not a policy.
         user_id (str): The user's public id (`usr_` and 14 characters).
+        project_names (list[str] | None | Unset): The projects they can open by a project role, a group or a grant, by
+            name. Only in the list, for a caller who may
+            view members, and only where members open the projects they were added to; owners and admins open every project.
     """
 
     agents_blocked: bool
@@ -48,6 +52,7 @@ class Member:
     groups: list[MemberGroup]
     role: OrgRole
     user_id: str
+    project_names: list[str] | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -79,6 +84,15 @@ class Member:
 
         user_id = self.user_id
 
+        project_names: list[str] | None | Unset
+        if isinstance(self.project_names, Unset):
+            project_names = UNSET
+        elif isinstance(self.project_names, list):
+            project_names = self.project_names
+
+        else:
+            project_names = self.project_names
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -94,6 +108,8 @@ class Member:
                 "user_id": user_id,
             }
         )
+        if project_names is not UNSET:
+            field_dict["project_names"] = project_names
 
         return field_dict
 
@@ -153,6 +169,23 @@ class Member:
 
         user_id = d.pop("user_id")
 
+        def _parse_project_names(data: object) -> list[str] | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                project_names_type_0 = cast(list[str], data)
+
+                return project_names_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(list[str] | None | Unset, data)
+
+        project_names = _parse_project_names(d.pop("project_names", UNSET))
+
         member = cls(
             agents_blocked=agents_blocked,
             agents_blocked_until=agents_blocked_until,
@@ -163,6 +196,7 @@ class Member:
             groups=groups,
             role=role,
             user_id=user_id,
+            project_names=project_names,
         )
 
         member.additional_properties = d

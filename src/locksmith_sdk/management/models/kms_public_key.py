@@ -19,7 +19,8 @@ class KmsPublicKey:
         key_id (str):
         public_key (str): The raw public key (X-Wing 1216 bytes; ML-DSA-65 1952; ML-DSA-87 2592; Ed25519 32; Ed25519+ML-
             DSA-65 the
-            Ed25519 key then the ML-DSA-65 key), standard base64.
+            Ed25519 key then the ML-DSA-65 key), or a DER SubjectPublicKeyInfo for ECDSA P-256 (91 bytes) and RSA 3072
+            (422 bytes). Standard base64.
         spec (str):
         version (int):
     """

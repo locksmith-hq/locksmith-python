@@ -105,10 +105,13 @@ def sync_detailed(
      Rules on every call the agent relays, whatever grant it uses (its person's access included): by
     method, upstream host and path, each allows (optionally at most so many calls a second, minute or
     hour), waits for a person's approval or denies. The first matching rule decides; once there is a
-    rule, a call that matches none is denied. `null` takes the limits off. Workspace owners and admins,
-    and the agent's own users; limits an owner or admin set can be changed or taken off only by an owner
-    or admin (`403`). The gateway applies a change within its grant cache (10 seconds); a rate is
-    counted by each gateway on its own.
+    rule, a call that matches none is denied. The rules speak of HTTP calls: a version 2 document also
+    says what holds for Git (`approve_delete` asks before a push that removes a branch or tag, or may
+    drop commits), databases, cloud credentials and MCP servers, and a version 1 document with rules
+    refuses these. `null` takes the limits off. Workspace owners and admins, and the agent's own users;
+    limits an owner or admin set can be changed or taken off only by an owner or admin (`403`). The
+    gateway applies a change within its grant cache (10 seconds); a rate is counted by each gateway on
+    its own.
 
     Args:
         agent_id (str):
@@ -145,10 +148,13 @@ def sync(
      Rules on every call the agent relays, whatever grant it uses (its person's access included): by
     method, upstream host and path, each allows (optionally at most so many calls a second, minute or
     hour), waits for a person's approval or denies. The first matching rule decides; once there is a
-    rule, a call that matches none is denied. `null` takes the limits off. Workspace owners and admins,
-    and the agent's own users; limits an owner or admin set can be changed or taken off only by an owner
-    or admin (`403`). The gateway applies a change within its grant cache (10 seconds); a rate is
-    counted by each gateway on its own.
+    rule, a call that matches none is denied. The rules speak of HTTP calls: a version 2 document also
+    says what holds for Git (`approve_delete` asks before a push that removes a branch or tag, or may
+    drop commits), databases, cloud credentials and MCP servers, and a version 1 document with rules
+    refuses these. `null` takes the limits off. Workspace owners and admins, and the agent's own users;
+    limits an owner or admin set can be changed or taken off only by an owner or admin (`403`). The
+    gateway applies a change within its grant cache (10 seconds); a rate is counted by each gateway on
+    its own.
 
     Args:
         agent_id (str):
@@ -180,10 +186,13 @@ async def asyncio_detailed(
      Rules on every call the agent relays, whatever grant it uses (its person's access included): by
     method, upstream host and path, each allows (optionally at most so many calls a second, minute or
     hour), waits for a person's approval or denies. The first matching rule decides; once there is a
-    rule, a call that matches none is denied. `null` takes the limits off. Workspace owners and admins,
-    and the agent's own users; limits an owner or admin set can be changed or taken off only by an owner
-    or admin (`403`). The gateway applies a change within its grant cache (10 seconds); a rate is
-    counted by each gateway on its own.
+    rule, a call that matches none is denied. The rules speak of HTTP calls: a version 2 document also
+    says what holds for Git (`approve_delete` asks before a push that removes a branch or tag, or may
+    drop commits), databases, cloud credentials and MCP servers, and a version 1 document with rules
+    refuses these. `null` takes the limits off. Workspace owners and admins, and the agent's own users;
+    limits an owner or admin set can be changed or taken off only by an owner or admin (`403`). The
+    gateway applies a change within its grant cache (10 seconds); a rate is counted by each gateway on
+    its own.
 
     Args:
         agent_id (str):
@@ -218,10 +227,13 @@ async def asyncio(
      Rules on every call the agent relays, whatever grant it uses (its person's access included): by
     method, upstream host and path, each allows (optionally at most so many calls a second, minute or
     hour), waits for a person's approval or denies. The first matching rule decides; once there is a
-    rule, a call that matches none is denied. `null` takes the limits off. Workspace owners and admins,
-    and the agent's own users; limits an owner or admin set can be changed or taken off only by an owner
-    or admin (`403`). The gateway applies a change within its grant cache (10 seconds); a rate is
-    counted by each gateway on its own.
+    rule, a call that matches none is denied. The rules speak of HTTP calls: a version 2 document also
+    says what holds for Git (`approve_delete` asks before a push that removes a branch or tag, or may
+    drop commits), databases, cloud credentials and MCP servers, and a version 1 document with rules
+    refuses these. `null` takes the limits off. Workspace owners and admins, and the agent's own users;
+    limits an owner or admin set can be changed or taken off only by an owner or admin (`403`). The
+    gateway applies a change within its grant cache (10 seconds); a rate is counted by each gateway on
+    its own.
 
     Args:
         agent_id (str):

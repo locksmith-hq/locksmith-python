@@ -2,10 +2,22 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from typing_extensions import Self
+
+from ..types import UNSET, Unset
+
+if TYPE_CHECKING:
+    from ..models.call_body import CallBody
+    from ..models.call_header import CallHeader
+    from ..models.call_query import CallQuery
+    from ..models.held_action_type_0 import HeldActionType0
+    from ..models.held_action_type_1 import HeldActionType1
+    from ..models.held_action_type_2 import HeldActionType2
+    from ..models.held_action_type_3 import HeldActionType3
+
 
 T = TypeVar("T", bound="CallPreview")
 
@@ -16,20 +28,83 @@ class CallPreview:
 
     Attributes:
         host (str):
-        method (str): Upper case.
-        path (str): The path only: no query.
+        method (str): Upper case. `PUSH`, `CONNECT` and `ASSUME` for a push, a database or SSH server, and cloud
+            credentials.
+        path (str): The path only, with anything shaped like a credential cut out.
+        action (HeldActionType0 | HeldActionType1 | HeldActionType2 | HeldActionType3 | None | Unset):
+        body (CallBody | None | Unset):
+        headers (list[CallHeader] | Unset): The headers the agent sends, by name; an approval of the call covers them.
+            Those that only say who is calling
+            or how to answer (`User-Agent`, `Accept`, `Accept-Language`, `Idempotency-Key`, `X-Request-Id`, `Traceparent`,
+            `Tracestate`) are not covered and not listed. Empty once the approval is no longer open.
+        headers_truncated (bool | Unset): The call has more headers than are listed.
+        query (CallQuery | None | Unset):
+        truncated (bool | Unset): The host or path is only its start.
     """
 
     host: str
     method: str
     path: str
+    action: HeldActionType0 | HeldActionType1 | HeldActionType2 | HeldActionType3 | None | Unset = UNSET
+    body: CallBody | None | Unset = UNSET
+    headers: list[CallHeader] | Unset = UNSET
+    headers_truncated: bool | Unset = UNSET
+    query: CallQuery | None | Unset = UNSET
+    truncated: bool | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.call_body import CallBody
+        from ..models.call_query import CallQuery
+        from ..models.held_action_type_0 import HeldActionType0
+        from ..models.held_action_type_1 import HeldActionType1
+        from ..models.held_action_type_2 import HeldActionType2
+        from ..models.held_action_type_3 import HeldActionType3
+
         host = self.host
 
         method = self.method
 
         path = self.path
+
+        action: dict[str, Any] | None | Unset
+        if isinstance(self.action, Unset):
+            action = UNSET
+        elif (
+            isinstance(self.action, HeldActionType0)
+            or isinstance(self.action, HeldActionType1)
+            or isinstance(self.action, HeldActionType2)
+            or isinstance(self.action, HeldActionType3)
+        ):
+            action = self.action.to_dict()
+        else:
+            action = self.action
+
+        body: dict[str, Any] | None | Unset
+        if isinstance(self.body, Unset):
+            body = UNSET
+        elif isinstance(self.body, CallBody):
+            body = self.body.to_dict()
+        else:
+            body = self.body
+
+        headers: list[dict[str, Any]] | Unset = UNSET
+        if not isinstance(self.headers, Unset):
+            headers = []
+            for headers_item_data in self.headers:
+                headers_item = headers_item_data.to_dict()
+                headers.append(headers_item)
+
+        headers_truncated = self.headers_truncated
+
+        query: dict[str, Any] | None | Unset
+        if isinstance(self.query, Unset):
+            query = UNSET
+        elif isinstance(self.query, CallQuery):
+            query = self.query.to_dict()
+        else:
+            query = self.query
+
+        truncated = self.truncated
 
         field_dict: dict[str, Any] = {}
 
@@ -40,11 +115,31 @@ class CallPreview:
                 "path": path,
             }
         )
+        if action is not UNSET:
+            field_dict["action"] = action
+        if body is not UNSET:
+            field_dict["body"] = body
+        if headers is not UNSET:
+            field_dict["headers"] = headers
+        if headers_truncated is not UNSET:
+            field_dict["headers_truncated"] = headers_truncated
+        if query is not UNSET:
+            field_dict["query"] = query
+        if truncated is not UNSET:
+            field_dict["truncated"] = truncated
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.call_body import CallBody
+        from ..models.call_header import CallHeader
+        from ..models.call_query import CallQuery
+        from ..models.held_action_type_0 import HeldActionType0
+        from ..models.held_action_type_1 import HeldActionType1
+        from ..models.held_action_type_2 import HeldActionType2
+        from ..models.held_action_type_3 import HeldActionType3
+
         d = dict(src_dict)
         host = d.pop("host")
 
@@ -52,10 +147,108 @@ class CallPreview:
 
         path = d.pop("path")
 
+        def _parse_action(
+            data: object,
+        ) -> HeldActionType0 | HeldActionType1 | HeldActionType2 | HeldActionType3 | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                componentsschemas_held_action_type_0 = HeldActionType0.from_dict(data)
+
+                return componentsschemas_held_action_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                componentsschemas_held_action_type_1 = HeldActionType1.from_dict(data)
+
+                return componentsschemas_held_action_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                componentsschemas_held_action_type_2 = HeldActionType2.from_dict(data)
+
+                return componentsschemas_held_action_type_2
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                componentsschemas_held_action_type_3 = HeldActionType3.from_dict(data)
+
+                return componentsschemas_held_action_type_3
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(
+                HeldActionType0 | HeldActionType1 | HeldActionType2 | HeldActionType3 | None | Unset, data
+            )
+
+        action = _parse_action(d.pop("action", UNSET))
+
+        def _parse_body(data: object) -> CallBody | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                body_type_0 = CallBody.from_dict(data)
+
+                return body_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(CallBody | None | Unset, data)
+
+        body = _parse_body(d.pop("body", UNSET))
+
+        _headers = d.pop("headers", UNSET)
+        headers: list[CallHeader] | Unset = UNSET
+        if _headers is not UNSET:
+            headers = []
+            for headers_item_data in _headers:
+                headers_item = CallHeader.from_dict(headers_item_data)
+
+                headers.append(headers_item)
+
+        headers_truncated = d.pop("headers_truncated", UNSET)
+
+        def _parse_query(data: object) -> CallQuery | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                query_type_0 = CallQuery.from_dict(data)
+
+                return query_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(CallQuery | None | Unset, data)
+
+        query = _parse_query(d.pop("query", UNSET))
+
+        truncated = d.pop("truncated", UNSET)
+
         call_preview = cls(
             host=host,
             method=method,
             path=path,
+            action=action,
+            body=body,
+            headers=headers,
+            headers_truncated=headers_truncated,
+            query=query,
+            truncated=truncated,
         )
 
         return call_preview

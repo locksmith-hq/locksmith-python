@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -12,6 +12,10 @@ from typing_extensions import Self
 
 from ..models.tool_risk import ToolRisk
 
+if TYPE_CHECKING:
+    from ..models.mcp_parameter_change import McpParameterChange
+
+
 T = TypeVar("T", bound="McpTool")
 
 
@@ -19,25 +23,41 @@ T = TypeVar("T", bound="McpTool")
 class McpTool:
     """
     Attributes:
-        changed_at (datetime.datetime | None): When the server last changed the tool's description: its review was
-            cleared then.
+        changed_at (datetime.datetime | None): When the server last changed the tool's description. Newer than
+            `reviewed_at`: it waits for a review.
         description (None | str): The tool's description as the server last gave it (at most 2000 characters), refreshed
             each time the gateway
-            lists the tools. The server's own words: untrusted, shown as plain text. `null` when it gave none, or before
+            lists the tools. The server's own words: untrusted, shown as plain text, with characters that hide or reorder
+            others written out (`\\u{202e}`). `null` when it gave none, or before
             the gateway first sent it.
         destructive_hint (bool | None):
         first_seen (datetime.datetime):
+        hints_changed_at (datetime.datetime | None): When the server last changed, added or removed a hint. Newer than
+            `reviewed_at`: it waits for a review.
         last_seen (datetime.datetime):
         name (str):
+        parameter_changes (list[McpParameterChange]): Every parameter that differs from what a review last saw, also one
+            that refuses no call, at most 20, those that
+            can refuse a call first. Empty unless `schema_changed_at` is set.
         previous_description (None | str): What the description said before the server changed it (see `changed_at`), so
             a review can show the old text
             next to the new. Further changes before anyone reviews it keep this text, so it stays the last text a review
             saw (or the first the gateway saw). The server's own words: untrusted, shown as plain text. `null` when it
             never changed, or when the gateway had not sent the text before the change.
+        previous_destructive_hint (bool | None):
+        previous_read_only_hint (bool | None): What the server's hints were when a review last saw them, or first;
+            `null` before `hints_changed_at` is set, and
+            for a hint the server did not give.
         read_only_hint (bool | None): What the server says about the tool; a hint, not a review.
         reviewed_at (datetime.datetime | None):
         reviewed_by (None | str):
         risk (ToolRisk):
+        schema_changed_at (datetime.datetime | None): When the server last changed the tool's input schema in a way that
+            can refuse a call that worked. Newer than
+            `reviewed_at`: it waits for a review.
+        schema_changes (list[str]): What that change was, one line per parameter (`path: now required`), at most 20. The
+            names are the server's own:
+            untrusted, shown as plain text, with characters that hide or reorder others written out.
         title (None | str):
     """
 
@@ -45,13 +65,19 @@ class McpTool:
     description: None | str
     destructive_hint: bool | None
     first_seen: datetime.datetime
+    hints_changed_at: datetime.datetime | None
     last_seen: datetime.datetime
     name: str
+    parameter_changes: list[McpParameterChange]
     previous_description: None | str
+    previous_destructive_hint: bool | None
+    previous_read_only_hint: bool | None
     read_only_hint: bool | None
     reviewed_at: datetime.datetime | None
     reviewed_by: None | str
     risk: ToolRisk
+    schema_changed_at: datetime.datetime | None
+    schema_changes: list[str]
     title: None | str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -70,12 +96,29 @@ class McpTool:
 
         first_seen = self.first_seen.isoformat()
 
+        hints_changed_at: None | str
+        if isinstance(self.hints_changed_at, datetime.datetime):
+            hints_changed_at = self.hints_changed_at.isoformat()
+        else:
+            hints_changed_at = self.hints_changed_at
+
         last_seen = self.last_seen.isoformat()
 
         name = self.name
 
+        parameter_changes = []
+        for parameter_changes_item_data in self.parameter_changes:
+            parameter_changes_item = parameter_changes_item_data.to_dict()
+            parameter_changes.append(parameter_changes_item)
+
         previous_description: None | str
         previous_description = self.previous_description
+
+        previous_destructive_hint: bool | None
+        previous_destructive_hint = self.previous_destructive_hint
+
+        previous_read_only_hint: bool | None
+        previous_read_only_hint = self.previous_read_only_hint
 
         read_only_hint: bool | None
         read_only_hint = self.read_only_hint
@@ -91,6 +134,14 @@ class McpTool:
 
         risk = self.risk.value
 
+        schema_changed_at: None | str
+        if isinstance(self.schema_changed_at, datetime.datetime):
+            schema_changed_at = self.schema_changed_at.isoformat()
+        else:
+            schema_changed_at = self.schema_changed_at
+
+        schema_changes = self.schema_changes
+
         title: None | str
         title = self.title
 
@@ -102,13 +153,19 @@ class McpTool:
                 "description": description,
                 "destructive_hint": destructive_hint,
                 "first_seen": first_seen,
+                "hints_changed_at": hints_changed_at,
                 "last_seen": last_seen,
                 "name": name,
+                "parameter_changes": parameter_changes,
                 "previous_description": previous_description,
+                "previous_destructive_hint": previous_destructive_hint,
+                "previous_read_only_hint": previous_read_only_hint,
                 "read_only_hint": read_only_hint,
                 "reviewed_at": reviewed_at,
                 "reviewed_by": reviewed_by,
                 "risk": risk,
+                "schema_changed_at": schema_changed_at,
+                "schema_changes": schema_changes,
                 "title": title,
             }
         )
@@ -117,6 +174,8 @@ class McpTool:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.mcp_parameter_change import McpParameterChange
+
         d = dict(src_dict)
 
         def _parse_changed_at(data: object) -> datetime.datetime | None:
@@ -150,9 +209,31 @@ class McpTool:
 
         first_seen = isoparse(d.pop("first_seen"))
 
+        def _parse_hints_changed_at(data: object) -> datetime.datetime | None:
+            if data is None:
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                hints_changed_at_type_0 = isoparse(data)
+
+                return hints_changed_at_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(datetime.datetime | None, data)
+
+        hints_changed_at = _parse_hints_changed_at(d.pop("hints_changed_at"))
+
         last_seen = isoparse(d.pop("last_seen"))
 
         name = d.pop("name")
+
+        parameter_changes = []
+        _parameter_changes = d.pop("parameter_changes")
+        for parameter_changes_item_data in _parameter_changes:
+            parameter_changes_item = McpParameterChange.from_dict(parameter_changes_item_data)
+
+            parameter_changes.append(parameter_changes_item)
 
         def _parse_previous_description(data: object) -> None | str:
             if data is None:
@@ -160,6 +241,20 @@ class McpTool:
             return cast(None | str, data)
 
         previous_description = _parse_previous_description(d.pop("previous_description"))
+
+        def _parse_previous_destructive_hint(data: object) -> bool | None:
+            if data is None:
+                return data
+            return cast(bool | None, data)
+
+        previous_destructive_hint = _parse_previous_destructive_hint(d.pop("previous_destructive_hint"))
+
+        def _parse_previous_read_only_hint(data: object) -> bool | None:
+            if data is None:
+                return data
+            return cast(bool | None, data)
+
+        previous_read_only_hint = _parse_previous_read_only_hint(d.pop("previous_read_only_hint"))
 
         def _parse_read_only_hint(data: object) -> bool | None:
             if data is None:
@@ -192,6 +287,23 @@ class McpTool:
 
         risk = ToolRisk(d.pop("risk"))
 
+        def _parse_schema_changed_at(data: object) -> datetime.datetime | None:
+            if data is None:
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                schema_changed_at_type_0 = isoparse(data)
+
+                return schema_changed_at_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(datetime.datetime | None, data)
+
+        schema_changed_at = _parse_schema_changed_at(d.pop("schema_changed_at"))
+
+        schema_changes = cast(list[str], d.pop("schema_changes"))
+
         def _parse_title(data: object) -> None | str:
             if data is None:
                 return data
@@ -204,13 +316,19 @@ class McpTool:
             description=description,
             destructive_hint=destructive_hint,
             first_seen=first_seen,
+            hints_changed_at=hints_changed_at,
             last_seen=last_seen,
             name=name,
+            parameter_changes=parameter_changes,
             previous_description=previous_description,
+            previous_destructive_hint=previous_destructive_hint,
+            previous_read_only_hint=previous_read_only_hint,
             read_only_hint=read_only_hint,
             reviewed_at=reviewed_at,
             reviewed_by=reviewed_by,
             risk=risk,
+            schema_changed_at=schema_changed_at,
+            schema_changes=schema_changes,
             title=title,
         )
 
